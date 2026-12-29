@@ -1,7 +1,11 @@
 {
   "code": "XND-ATTINY13-V21",
-  "aliases": ["HP250418-01569-GBF", "01569", "XA-KHONG-DELAY"],
-  "name": "Mạch Xả Nước Không Delay — Trực Tiếp (GBF ver 2_1)",
+  "aliases": [
+    "HP250418-01569-GBF",
+    "01569",
+    "XA-KHONG-DELAY"
+  ],
+  "name": "M-500-003 Mạch Xả Nước Tự Động Không Delay",
   "category": "Thiết bị vệ sinh",
   "mcu": "ATtiny13A",
   "package": "SOIC-8",
@@ -23,7 +27,13 @@
     "Jumper NPN (trái): cảm biến kích mức thấp 0V. Jumper PNP (phải): cảm biến kích mức cao +5V/+12V.",
     "Jumper 12V / 5V: chọn điện áp cấp ra chân V+ trên domino cảm biến."
   ],
-  "tags": ["ATtiny13A", "Xả nước không delay", "Relay 5V", "NPN/PNP", "VINA FE"],
+  "tags": [
+    "ATtiny13A",
+    "Xả nước không delay",
+    "Relay 5V",
+    "NPN/PNP",
+    "VINA FE"
+  ],
   "toolUrl": "",
   "toolLabel": "",
   "patchConfig": {
