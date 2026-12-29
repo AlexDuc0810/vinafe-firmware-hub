@@ -6,17 +6,18 @@
 <title>VINA FE — Kho Firmware &amp; Mã Hàng</title>
 <style>
   :root {
-    --bg: #0b1120;
-    --surface: #151f32;
-    --surface2: #1e293b;
-    --border: #334155;
+    --bg: #0f172a;
+    --panel: #162033;
+    --panel-hover: #1d2b44;
+    --input-bg: #0c1322;
+    --border: #263449;
     --text: #f1f5f9;
-    --muted: #94a3b8;
-    --primary: #38bdf8;
-    --primary-dark: #0284c7;
+    --text-soft: #94a3b8;
+    --accent: #38bdf8;
+    --accent-bg: rgba(56, 189, 248, 0.12);
     --green: #22c55e;
-    --amber: #f59e0b;
-    --purple: #a78bfa;
+    --green-dark: #16a34a;
+    --amber: #fbbf24;
     --radius: 12px;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -25,26 +26,69 @@
     background: var(--bg);
     color: var(--text);
     line-height: 1.5;
-    padding: 20px;
-  }
-  .container { max-width: 1140px; margin: 0 auto; }
-
-  header {
+    min-height: 100vh;
     display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 14px;
-    padding-bottom: 18px;
-    border-bottom: 1px solid var(--border);
-    margin-bottom: 20px;
+    flex-direction: column;
   }
-  .brand h1 { font-size: 1.5rem; color: var(--primary); letter-spacing: -0.01em; }
-  .brand .sub { font-size: 0.88rem; color: var(--muted); }
-  .header-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
+  /* ===== TOP BAR ===== */
+  .topbar {
+    height: 62px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .logo {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #fff;
+    white-space: nowrap;
+    letter-spacing: -0.01em;
+  }
+  .logo span { color: var(--accent); }
+  .top-search {
+    flex: 1;
+    max-width: 480px;
+    position: relative;
+  }
+  .top-search input {
+    width: 100%;
+    height: 38px;
+    padding: 0 36px 0 14px;
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    color: var(--text);
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .top-search input:focus { border-color: var(--accent); }
+  .top-search .kbd {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.72rem;
+    color: var(--text-soft);
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-family: Consolas, monospace;
+  }
+  .top-actions { margin-left: auto; display: flex; gap: 8px; }
+
+  /* ===== BUTTONS ===== */
   .btn {
-    padding: 9px 15px;
+    height: 38px;
+    padding: 0 14px;
     border-radius: 9px;
     border: 1px solid transparent;
     font-weight: 600;
@@ -52,285 +96,337 @@
     cursor: pointer;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 6px;
     text-decoration: none;
-    transition: opacity 0.15s, background 0.15s, transform 0.1s;
+    white-space: nowrap;
+    transition: background 0.15s, border-color 0.15s, transform 0.08s;
   }
   .btn:active { transform: scale(0.98); }
-  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-  .btn-primary { background: var(--primary-dark); color: #fff; }
+  .btn-primary { background: #0284c7; color: #fff; }
   .btn-primary:hover { background: #0369a1; }
-  .btn-green { background: #16a34a; color: #fff; }
+  .btn-green { background: var(--green-dark); color: #fff; }
   .btn-green:hover { background: #15803d; }
-  .btn-amber { background: #d97706; color: #fff; }
-  .btn-amber:hover { background: #b45309; }
-  .btn-purple { background: #6d28d9; color: #fff; }
-  .btn-purple:hover { background: #5b21b6; }
-  .btn-outline { background: var(--surface); color: var(--text); border-color: var(--border); }
-  .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
-  .btn-sm { padding: 6px 11px; font-size: 0.8rem; border-radius: 7px; }
+  .btn-ghost { background: transparent; color: var(--text-soft); border-color: var(--border); }
+  .btn-ghost:hover { color: #fff; border-color: #475569; }
+  .btn-lg { height: 44px; padding: 0 20px; font-size: 0.94rem; }
+  .btn-sm { height: 32px; padding: 0 12px; font-size: 0.8rem; border-radius: 7px; }
 
-  .toolbar {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 16px;
-    margin-bottom: 18px;
-  }
-  .search-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    align-items: center;
-    margin-bottom: 12px;
-  }
-  .search-wrap { flex: 1; min-width: 240px; position: relative; }
-  .search-wrap input {
+  /* ===== WORKBENCH 2-COLUMN LAYOUT ===== */
+  .workspace {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    max-width: 1320px;
     width: 100%;
-    padding: 12px 42px 12px 16px;
-    background: #0b1220;
-    border: 1.5px solid var(--border);
-    border-radius: 10px;
+    margin: 0 auto;
+    min-height: calc(100vh - 62px);
+  }
+
+  /* Left Sidebar */
+  .sidebar {
+    border-right: 1px solid var(--border);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: rgba(22, 32, 51, 0.45);
+  }
+  .mcu-filter label {
+    display: block;
+    font-size: 0.76rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-soft);
+    margin-bottom: 6px;
+  }
+  .mcu-filter select {
+    width: 100%;
+    height: 38px;
+    padding: 0 10px;
+    background: var(--input-bg);
     color: var(--text);
-    font-size: 0.96rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.88rem;
+    cursor: pointer;
     outline: none;
   }
-  .search-wrap input:focus { border-color: var(--primary); }
-  .search-wrap .kbd {
-    position: absolute;
-    right: 12px;
-    top: 50%;
-    transform: translateY(-50%);
-    font-size: 0.75rem;
-    color: var(--muted);
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    padding: 2px 7px;
-    border-radius: 5px;
-    font-family: Consolas, monospace;
+  .mcu-filter select:focus { border-color: var(--accent); }
+  .list-meta {
+    font-size: 0.78rem;
+    color: var(--text-soft);
+    display: flex;
+    justify-content: space-between;
   }
-  .stats { display: flex; gap: 10px; flex-wrap: wrap; font-size: 0.82rem; color: var(--muted); }
-  .stat-pill { background: #0b1220; border: 1px solid var(--border); padding: 6px 12px; border-radius: 8px; }
-  .stat-pill b { color: var(--primary); }
-
-  .chips { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
-  .chip-label { font-size: 0.8rem; color: var(--muted); margin-right: 4px; }
-  .chip {
-    padding: 5px 12px;
-    border-radius: 999px;
-    font-size: 0.8rem;
-    font-weight: 600;
-    background: #0b1220;
-    color: var(--muted);
-    border: 1px solid var(--border);
+  .sku-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    overflow-y: auto;
+  }
+  .sku-item {
+    text-align: left;
+    width: 100%;
+    padding: 11px 12px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 10px;
     cursor: pointer;
+    color: var(--text);
     transition: all 0.12s;
   }
-  .chip:hover { color: var(--text); border-color: #64748b; }
-  .chip.active { background: rgba(56, 189, 248, 0.16); color: var(--primary); border-color: var(--primary); }
-  .chip.zero { opacity: 0.62; }
-
-  .project-list { display: flex; flex-direction: column; gap: 16px; }
-  .project-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 18px 20px;
-    transition: border-color 0.15s;
+  .sku-item:hover { background: var(--panel); border-color: var(--border); }
+  .sku-item.active {
+    background: var(--accent-bg);
+    border-color: rgba(56, 189, 248, 0.45);
   }
-  .project-card:hover { border-color: #475569; }
-  .proj-head {
+  .sku-item .code {
+    font-family: Consolas, monospace;
+    font-weight: 700;
+    font-size: 0.92rem;
+    color: var(--accent);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  .sku-item .mcu-tag {
+    font-family: 'Segoe UI', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #cbd5e1;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 1px 7px;
+    border-radius: 999px;
+  }
+  .sku-item .name {
+    font-size: 0.82rem;
+    color: var(--text-soft);
+    margin-top: 3px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* Right Detail Area */
+  .detail {
+    padding: 24px 28px;
+    overflow-y: auto;
+  }
+  .detail-header {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: flex-start;
     gap: 12px;
-    margin-bottom: 12px;
+    margin-bottom: 18px;
   }
-  .head-btns { display: flex; flex-wrap: wrap; gap: 8px; }
-  .code-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 5px; }
-  .sku-badge {
-    font-family: Consolas, 'Courier New', monospace;
-    font-size: 1.02rem;
+  .detail-code {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: Consolas, monospace;
+    font-size: 0.9rem;
     font-weight: 700;
-    background: rgba(56, 189, 248, 0.14);
-    color: var(--primary);
-    border: 1px solid rgba(56, 189, 248, 0.4);
+    color: var(--accent);
+    background: var(--accent-bg);
     padding: 4px 10px;
     border-radius: 7px;
     cursor: pointer;
+    margin-bottom: 6px;
   }
-  .sku-badge:hover { background: rgba(56, 189, 248, 0.24); }
-  .badge {
-    font-size: 0.76rem;
-    font-weight: 600;
-    padding: 3px 9px;
-    border-radius: 999px;
-    background: var(--surface2);
-    color: #cbd5e1;
-    border: 1px solid var(--border);
-  }
-  .badge-mcu { background: rgba(34, 197, 94, 0.12); color: #86efac; border-color: rgba(34, 197, 94, 0.35); }
-  .badge-ver { background: rgba(167, 139, 250, 0.14); color: #ddd6fe; border-color: rgba(167, 139, 250, 0.35); }
-  .proj-title { font-size: 1.12rem; font-weight: 700; color: #fff; }
-  .proj-meta { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
+  .detail-title { font-size: 1.3rem; font-weight: 700; color: #fff; }
+  .detail-sub { font-size: 0.84rem; color: var(--text-soft); margin-top: 4px; display: flex; flex-wrap: wrap; gap: 14px; }
 
-  .fuse-box {
-    background: rgba(245, 158, 11, 0.08);
-    border: 1px solid rgba(245, 158, 11, 0.3);
-    border-radius: 9px;
-    padding: 10px 14px;
-    margin-bottom: 14px;
+  /* Tabs inside Detail */
+  .tabs {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    font-size: 0.84rem;
-  }
-  .fuse-vals { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  .fuse-chip {
-    font-family: Consolas, monospace;
-    background: #0b1220;
-    border: 1px solid rgba(245, 158, 11, 0.45);
-    color: #fde68a;
-    padding: 3px 9px;
-    border-radius: 6px;
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .fuse-note { color: #fde68a; font-size: 0.82rem; }
-
-  /* Inline Customizer Panel */
-  .customizer {
-    display: none;
-    background: #0c1425;
-    border: 1.5px solid rgba(56, 189, 248, 0.45);
-    border-radius: 11px;
-    padding: 16px;
-    margin-bottom: 14px;
-  }
-  .customizer.open { display: block; }
-  .cust-head {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 12px;
-    padding-bottom: 8px;
+    gap: 4px;
     border-bottom: 1px solid var(--border);
+    margin-bottom: 20px;
+    overflow-x: auto;
   }
-  .cust-head h3 { font-size: 0.98rem; color: var(--primary); }
-  .cust-summary {
-    background: rgba(34, 197, 94, 0.1);
-    border: 1px solid rgba(34, 197, 94, 0.35);
-    color: #bbf7d0;
-    border-radius: 8px;
-    padding: 9px 12px;
-    font-size: 0.86rem;
-    margin-bottom: 14px;
+  .tab {
+    padding: 10px 16px;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--text-soft);
     font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 0.15s, border-color 0.15s;
   }
-  .cust-grid {
+  .tab:hover { color: #fff; }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* Clean Card */
+  .box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .box-title {
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-soft);
+    margin-bottom: 14px;
+  }
+
+  /* Mode Segmented Switch */
+  .mode-switch {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .mode-opt {
+    padding: 12px 14px;
+    background: var(--input-bg);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    color: var(--text-soft);
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.12s;
+  }
+  .mode-opt:hover { border-color: #475569; color: #fff; }
+  .mode-opt.active {
+    background: var(--accent-bg);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  /* Summary Banner */
+  .summary-banner {
+    background: rgba(34, 197, 94, 0.09);
+    border: 1px solid rgba(34, 197, 94, 0.3);
+    border-radius: 10px;
+    padding: 12px 16px;
+    color: #bbf7d0;
+    font-size: 0.92rem;
+    font-weight: 600;
+    margin-bottom: 18px;
+  }
+
+  /* Sliders */
+  .slider-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 12px 18px;
-    margin-bottom: 14px;
+    gap: 18px 24px;
+    margin-bottom: 20px;
   }
-  .cust-field label {
+  .slider-item label {
     display: flex;
     justify-content: space-between;
-    font-size: 0.83rem;
+    font-size: 0.88rem;
     color: #e2e8f0;
-    margin-bottom: 5px;
+    margin-bottom: 8px;
   }
-  .cust-field label .val {
-    color: var(--primary);
+  .slider-item .val {
+    font-family: Consolas, monospace;
     font-weight: 700;
-    font-family: Consolas, monospace;
+    color: var(--accent);
   }
-  .cust-field input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
-  .cust-field select {
+  .slider-item input[type="range"] {
     width: 100%;
-    padding: 8px 10px;
-    background: var(--surface);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 7px;
-    font-size: 0.86rem;
-  }
-  .cust-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-  .cust-log {
-    margin-top: 10px;
-    background: #020617;
-    border: 1px solid var(--border);
-    border-radius: 7px;
-    padding: 8px 10px;
-    font-family: Consolas, monospace;
-    font-size: 0.78rem;
-    color: #a5f3fc;
-    white-space: pre-wrap;
-    max-height: 110px;
-    overflow-y: auto;
+    height: 6px;
+    accent-color: var(--accent);
+    cursor: pointer;
   }
 
-  .files-grid { display: flex; flex-direction: column; gap: 9px; margin-bottom: 14px; }
-  .file-row {
-    background: #0d1526;
+  .action-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+  .status-line {
+    margin-top: 12px;
+    font-family: Consolas, monospace;
+    font-size: 0.8rem;
+    color: var(--text-soft);
+    background: var(--input-bg);
     border: 1px solid var(--border);
-    border-radius: 9px;
-    padding: 11px 14px;
+    border-radius: 8px;
+    padding: 9px 12px;
+    white-space: pre-wrap;
+    display: none;
+  }
+  .status-line.show { display: block; }
+
+  /* File Rows */
+  .file-item {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     gap: 12px;
-  }
-  .file-info { flex: 1; min-width: 240px; }
-  .file-name { font-weight: 700; font-size: 0.92rem; color: #fff; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .ext-tag {
-    font-family: Consolas, monospace;
-    font-size: 0.72rem;
-    padding: 2px 6px;
-    border-radius: 4px;
-    background: rgba(56, 189, 248, 0.16);
-    color: var(--primary);
-  }
-  .size-tag { font-family: Consolas, monospace; font-size: 0.76rem; color: var(--muted); font-weight: 400; }
-  .file-desc { font-size: 0.82rem; color: var(--muted); margin-top: 3px; }
-  .file-fname { font-family: Consolas, monospace; font-size: 0.76rem; color: #64748b; margin-top: 2px; }
-
-  .details-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 12px;
-    padding-top: 12px;
-    border-top: 1px solid rgba(51, 65, 85, 0.6);
-    font-size: 0.82rem;
-  }
-  .detail-block h4 { color: var(--primary); font-size: 0.82rem; margin-bottom: 5px; }
-  .isp-bar {
-    font-family: Consolas, monospace;
-    background: #0b1220;
+    padding: 14px 16px;
+    background: var(--input-bg);
     border: 1px solid var(--border);
-    padding: 8px 10px;
-    border-radius: 7px;
-    color: #a5f3fc;
-    font-size: 0.8rem;
+    border-radius: 10px;
+    margin-bottom: 10px;
   }
-  .notes-list { padding-left: 16px; color: #cbd5e1; display: flex; flex-direction: column; gap: 4px; }
+  .file-item:last-child { margin-bottom: 0; }
+  .file-item .fname { font-weight: 700; font-size: 0.94rem; color: #fff; }
+  .file-item .fdesc { font-size: 0.83rem; color: var(--text-soft); margin-top: 3px; }
+  .file-item .fmeta { font-family: Consolas, monospace; font-size: 0.76rem; color: #64748b; margin-top: 4px; }
 
-  .empty {
+  /* Fuse & ISP Grid */
+  .fuse-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+  .fuse-card {
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 10px 16px;
+    cursor: pointer;
+    min-width: 110px;
+    transition: border-color 0.15s;
+  }
+  .fuse-card:hover { border-color: var(--amber); }
+  .fuse-card .flabel { font-size: 0.74rem; color: var(--text-soft); text-transform: uppercase; }
+  .fuse-card .fval { font-family: Consolas, monospace; font-size: 1.1rem; font-weight: 700; color: var(--amber); margin-top: 2px; }
+  .fuse-hint { font-size: 0.85rem; color: #fde68a; }
+
+  .pin-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .pin-chip {
+    font-family: Consolas, monospace;
+    font-size: 0.82rem;
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    padding: 7px 11px;
+    border-radius: 8px;
+    color: #e2e8f0;
+  }
+  .notes-ul { padding-left: 18px; display: flex; flex-direction: column; gap: 7px; font-size: 0.88rem; color: #cbd5e1; }
+
+  .empty-state {
     text-align: center;
-    padding: 44px 20px;
-    background: var(--surface);
-    border: 1px dashed var(--border);
-    border-radius: var(--radius);
-    color: var(--muted);
+    padding: 56px 20px;
+    color: var(--text-soft);
   }
 
-  .modal-backdrop {
+  /* Modal */
+  .modal-bg {
     display: none;
     position: fixed;
     inset: 0;
@@ -338,49 +434,43 @@
     z-index: 50;
     padding: 20px;
     overflow-y: auto;
-    align-items: flex-start;
-    justify-content: center;
   }
-  .modal-backdrop.open { display: flex; }
+  .modal-bg.open { display: flex; align-items: flex-start; justify-content: center; }
   .modal {
-    background: var(--surface);
+    background: var(--panel);
     border: 1px solid var(--border);
     border-radius: 14px;
     width: 100%;
-    max-width: 780px;
+    max-width: 720px;
     padding: 22px;
-    margin: 20px auto;
+    margin: 24px auto;
   }
-  .modal-head {
+  .modal-top {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 14px;
-    padding-bottom: 10px;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
     border-bottom: 1px solid var(--border);
   }
-  .modal-head h2 { font-size: 1.15rem; color: var(--primary); }
-  .close-btn { background: transparent; border: none; color: var(--muted); font-size: 1.4rem; cursor: pointer; padding: 0 6px; }
-  .close-btn:hover { color: #fff; }
-  .form-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-    gap: 12px;
-    margin-bottom: 12px;
-  }
-  .field label { display: block; font-size: 0.8rem; color: #cbd5e1; margin-bottom: 4px; font-weight: 600; }
-  .field input, .field textarea, .field select {
+  .modal-top h2 { font-size: 1.1rem; color: #fff; }
+  .modal-close { background: none; border: none; color: var(--text-soft); font-size: 1.5rem; cursor: pointer; }
+  .form-2col { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .fgroup { margin-bottom: 10px; }
+  .fgroup label { display: block; font-size: 0.8rem; color: #cbd5e1; font-weight: 600; margin-bottom: 4px; }
+  .fgroup input, .fgroup select, .fgroup textarea {
     width: 100%;
     padding: 8px 10px;
-    background: #0b1220;
+    background: var(--input-bg);
     border: 1px solid var(--border);
-    border-radius: 7px;
+    border-radius: 8px;
     color: var(--text);
     font-size: 0.86rem;
     font-family: inherit;
+    outline: none;
   }
-  .field textarea { min-height: 68px; resize: vertical; }
-  .json-pre {
+  .fgroup textarea { min-height: 64px; resize: vertical; }
+  .code-preview {
     background: #020617;
     border: 1px solid var(--border);
     border-radius: 8px;
@@ -388,20 +478,21 @@
     font-family: Consolas, monospace;
     font-size: 0.78rem;
     color: #86efac;
-    max-height: 200px;
+    max-height: 170px;
     overflow: auto;
     white-space: pre;
-    margin-top: 10px;
+    margin: 10px 0 14px;
   }
+
   .toast {
     position: fixed;
     bottom: 20px;
     right: 20px;
-    background: #16a34a;
+    background: var(--green-dark);
     color: #fff;
     padding: 10px 16px;
     border-radius: 9px;
-    font-size: 0.86rem;
+    font-size: 0.85rem;
     font-weight: 600;
     opacity: 0;
     pointer-events: none;
@@ -409,111 +500,110 @@
     z-index: 100;
   }
   .toast.show { opacity: 1; }
-  code {
-    background: rgba(148, 163, 184, 0.15);
-    padding: 1px 5px;
-    border-radius: 4px;
-    font-family: Consolas, monospace;
-    font-size: 0.86em;
+
+  @media (max-width: 820px) {
+    .workspace { grid-template-columns: 1fr; }
+    .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
+    .detail { padding: 18px 16px; }
+    .topbar { padding: 0 12px; gap: 10px; }
+    .logo { font-size: 0.98rem; }
   }
 </style>
 </head>
 <body>
-<div class="container">
-  <header>
-    <div class="brand">
-      <h1>VINA FE — Kho Lưu Trữ Firmware &amp; Mã Hàng</h1>
-      <div class="sub">Mỗi mã hàng 1 thư mục riêng • Hỗ trợ nhiều dòng MCU • Chỉnh thông số &amp; xuất file nạp trực tiếp</div>
-    </div>
-    <div class="header-actions">
-      <button class="btn btn-primary" onclick="openModal('modal-gen')">＋ Tạo Mã Hàng Mới</button>
-      <button class="btn btn-outline" onclick="openModal('modal-guide')">📖 Cách lưu lên GitHub</button>
-    </div>
-  </header>
 
-  <section class="toolbar">
-    <div class="search-row">
-      <div class="search-wrap">
-        <input id="search-input" type="text" placeholder="Tìm theo Mã hàng bạn đặt (VD: HP250418, 01569, GBF), tên mạch, loại MCU..." oninput="renderList()">
-        <span class="kbd">/</span>
-      </div>
-      <div class="stats" id="stats-bar">
-        <div class="stat-pill">Đang tải danh mục...</div>
-      </div>
-    </div>
-    <div class="chips" id="mcu-chips"></div>
-  </section>
+<header class="topbar">
+  <div class="logo">VINA FE <span>Firmware</span></div>
+  <div class="top-search">
+    <input id="search-input" type="text" placeholder="Tìm theo Mã hàng, tên mạch, MCU..." oninput="renderSidebar()">
+    <span class="kbd">/</span>
+  </div>
+  <div class="top-actions">
+    <button class="btn btn-primary" onclick="openModal('modal-new')">＋ Thêm mã hàng</button>
+    <button class="btn btn-ghost" title="Hướng dẫn lưu lên GitHub" onclick="openModal('modal-help')">?</button>
+  </div>
+</header>
 
-  <main id="project-list" class="project-list"></main>
+<div class="workspace">
+  <!-- CỘT TRÁI: LỌC MCU & DANH SÁCH MÃ HÀNG -->
+  <aside class="sidebar">
+    <div class="mcu-filter">
+      <label for="mcu-select">Lọc dòng MCU hỗ trợ</label>
+      <select id="mcu-select" onchange="onMcuChange(this.value)"></select>
+    </div>
+    <div class="list-meta">
+      <span id="count-label">Đang tải...</span>
+      <span id="updated-label"></span>
+    </div>
+    <div class="sku-list" id="sku-list"></div>
+  </aside>
+
+  <!-- CỘT PHẢI: CHI TIẾT & CHỈNH THÔNG SỐ MÃ HÀNG -->
+  <main class="detail" id="detail-view">
+    <div class="empty-state">Đang tải danh mục mã hàng...</div>
+  </main>
 </div>
 
-<!-- MODAL: TAO MA HANG MOI -->
-<div class="modal-backdrop" id="modal-gen" onclick="if(event.target===this) closeModal('modal-gen')">
+<!-- MODAL: TẠO MÃ HÀNG MỚI -->
+<div class="modal-bg" id="modal-new" onclick="if(event.target===this) closeModal('modal-new')">
   <div class="modal">
-    <div class="modal-head">
-      <h2>Tạo <code>info.json</code> cho Thư Mục Mã Hàng Mới</h2>
-      <button class="close-btn" onclick="closeModal('modal-gen')">&times;</button>
+    <div class="modal-top">
+      <h2>Tạo file info.json cho Mã Hàng Mới</h2>
+      <button class="modal-close" onclick="closeModal('modal-new')">&times;</button>
     </div>
-    <div class="form-grid">
-      <div class="field"><label>Mã Hàng do bạn đặt (tên thư mục) *</label><input id="g-code" placeholder="VD: VF-BTN-001 hoặc HP260110-RF" oninput="updateJsonGen()"></div>
-      <div class="field"><label>Mã gọi khác / Mã cũ (cách dấu phẩy)</label><input id="g-aliases" placeholder="VD: 001, TieuNam-V3" oninput="updateJsonGen()"></div>
-      <div class="field"><label>Tên sản phẩm / Mạch *</label><input id="g-name" placeholder="VD: Mạch điều khiển bơm / cảm biến..." oninput="updateJsonGen()"></div>
-      <div class="field"><label>Nhóm sản phẩm</label><input id="g-cat" placeholder="VD: Thiết bị vệ sinh / Điều khiển RF" oninput="updateJsonGen()"></div>
-      <div class="field">
-        <label>Chọn nhanh dòng MCU hỗ trợ *</label>
-        <select id="g-mcu-preset" onchange="applyMcuPreset()">
+    <div class="form-2col">
+      <div class="fgroup"><label>Mã Hàng bạn đặt (tên thư mục) *</label><input id="g-code" placeholder="VD: VF-BTN-001" oninput="updateGen()"></div>
+      <div class="fgroup"><label>Tên mạch / Sản phẩm *</label><input id="g-name" placeholder="VD: Mạch điều khiển bơm..." oninput="updateGen()"></div>
+      <div class="fgroup">
+        <label>Chọn dòng MCU *</label>
+        <select id="g-mcu-preset" onchange="applyPreset()">
           <option value="ATtiny13A">ATtiny13 / ATtiny13A (AVR)</option>
           <option value="ATmega8A">ATmega8 / ATmega8A (AVR)</option>
-          <option value="ATmega328P">ATmega328P (AVR / Arduino)</option>
-          <option value="AT89S52">AT89S52 / 8051 (89S / STC)</option>
-          <option value="STM8S003F3">STM8S003 / STM8</option>
-          <option value="STM32F103C8">STM32F103 / STM32</option>
+          <option value="ATmega328P">ATmega328P (AVR)</option>
+          <option value="AT89S52">8051 (AT89S52 / STC)</option>
+          <option value="STM8S003F3">STM8 (STM8S003)</option>
+          <option value="STM32F103C8">STM32 (F103 / G030)</option>
           <option value="ESP32">ESP32 / ESP8266</option>
-          <option value="PIC16F887">PIC12F / PIC16F</option>
-          <option value="CUSTOM">MCU khác (tự nhập bên cạnh)...</option>
+          <option value="PIC16F887">PIC (12F / 16F)</option>
+          <option value="CUSTOM">MCU khác (tự nhập)...</option>
         </select>
       </div>
-      <div class="field"><label>Tên MCU chính xác *</label><input id="g-mcu" value="ATtiny13A" oninput="updateJsonGen()"></div>
-      <div class="field"><label>Kiểu chân (Package)</label><input id="g-pkg" value="SOIC-8" oninput="updateJsonGen()"></div>
-      <div class="field"><label>Xung nhịp (Clock)</label><input id="g-clock" value="1.2 MHz nội" oninput="updateJsonGen()"></div>
-      <div class="field"><label>Phiên bản</label><input id="g-ver" value="v1.0" oninput="updateJsonGen()"></div>
-      <div class="field"><label>Fuse Low (AVR)</label><input id="g-flow" value="0x6A" oninput="updateJsonGen()"></div>
-      <div class="field"><label>Fuse High (AVR)</label><input id="g-fhigh" value="0xFF" oninput="updateJsonGen()"></div>
-      <div class="field"><label>Fuse Ext (nếu có)</label><input id="g-fext" placeholder="Bỏ trống nếu không có" oninput="updateJsonGen()"></div>
-      <div class="field"><label>Mạch nạp sử dụng</label><input id="g-prog" value="ProgISP (USB ISP V2.0) / USBasp" oninput="updateJsonGen()"></div>
+      <div class="fgroup"><label>Tên MCU chính xác</label><input id="g-mcu" value="ATtiny13A" oninput="updateGen()"></div>
+      <div class="fgroup"><label>Xung nhịp (Clock)</label><input id="g-clock" value="1.2 MHz nội" oninput="updateGen()"></div>
+      <div class="fgroup"><label>Mạch nạp</label><input id="g-prog" value="ProgISP (USB ISP V2.0) / USBasp" oninput="updateGen()"></div>
+      <div class="fgroup"><label>Fuse Low</label><input id="g-flow" value="0x6A" oninput="updateGen()"></div>
+      <div class="fgroup"><label>Fuse High</label><input id="g-fhigh" value="0xFF" oninput="updateGen()"></div>
     </div>
-    <div class="field" style="margin-bottom:10px;"><label>Ghi chú Fuse / Cấu hình nạp</label><input id="g-fnote" value="Mặc định nhà máy — chip mới không cần sửa Fuse" oninput="updateJsonGen()"></div>
-    <div class="field" style="margin-bottom:10px;"><label>Sơ đồ chân nạp (ISP / SWD / SWIM / UART)</label><input id="g-isp" value="1:RST | 2:SCK | 3:MISO | 4:MOSI | 5:VCC | 6:GND" oninput="updateJsonGen()"></div>
-    <div class="field" style="margin-bottom:10px;">
-      <label>Danh sách file nạp (mỗi dòng: <code>ten_file.hex | Tên hiển thị | Mô tả ngắn</code>)</label>
-      <textarea id="g-files" placeholder="firmware_v1.hex | Bản chuẩn v1.0 | Chạy chế độ mặc định" oninput="updateJsonGen()"></textarea>
+    <div class="fgroup"><label>Ghi chú Fuse</label><input id="g-fnote" value="Mặc định nhà máy — chip mới không cần sửa Fuse" oninput="updateGen()"></div>
+    <div class="fgroup"><label>Sơ đồ chân nạp</label><input id="g-isp" value="1:RST | 2:SCK | 3:MISO | 4:MOSI | 5:VCC | 6:GND" oninput="updateGen()"></div>
+    <div class="fgroup">
+      <label>Danh sách file nạp (mỗi dòng: <code>ten_file.hex | Tên hiển thị | Mô tả</code>)</label>
+      <textarea id="g-files" placeholder="firmware_v1.hex | Bản chuẩn v1.0 | Chế độ mặc định" oninput="updateGen()"></textarea>
     </div>
-    <div class="field">
+    <div class="fgroup">
       <label>Lưu ý kỹ thuật / Jumper (mỗi dòng 1 ý)</label>
-      <textarea id="g-notes" placeholder="Rút jumper trước khi nạp&#10;Nguồn cấp 12VDC" oninput="updateJsonGen()"></textarea>
+      <textarea id="g-notes" placeholder="Rút jumper trước khi nạp" oninput="updateGen()"></textarea>
     </div>
-
-    <div class="json-pre" id="gen-preview"></div>
-    <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
-      <button class="btn btn-green" onclick="downloadGenJson()">⬇ Tải file info.json</button>
-      <button class="btn btn-outline" onclick="copyGenJson()">📋 Copy JSON</button>
+    <div class="code-preview" id="gen-pre"></div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <button class="btn btn-green" onclick="downloadGen()">⬇ Tải info.json</button>
+      <button class="btn btn-ghost" onclick="copyText(document.getElementById('gen-pre').textContent,'info.json')">📋 Copy JSON</button>
     </div>
   </div>
 </div>
 
-<!-- MODAL: HUONG DAN -->
-<div class="modal-backdrop" id="modal-guide" onclick="if(event.target===this) closeModal('modal-guide')">
+<!-- MODAL: HƯỚNG DẪN -->
+<div class="modal-bg" id="modal-help" onclick="if(event.target===this) closeModal('modal-help')">
   <div class="modal">
-    <div class="modal-head">
-      <h2>Cách Lưu Mã Hàng Riêng Lên GitHub (Tự Đồng Bộ Web)</h2>
-      <button class="close-btn" onclick="closeModal('modal-guide')">&times;</button>
+    <div class="modal-top">
+      <h2>Cách thêm Mã Hàng mới (1 mã = 1 thư mục riêng)</h2>
+      <button class="modal-close" onclick="closeModal('modal-help')">&times;</button>
     </div>
-    <ol style="padding-left:20px; display:flex; flex-direction:column; gap:10px; font-size:0.9rem; color:#e2e8f0;">
-      <li>Mỗi Mã Hàng do bạn tự đặt sẽ nằm trong <b>1 thư mục riêng</b> bên trong <code>firmware/</code> (VD: <code>firmware/VF-TIEN-01/</code>, <code>firmware/MACH-RF-02/</code>).</li>
-      <li>Bấm nút <b>＋ Tạo Mã Hàng Mới</b> trên web → chọn dòng MCU (ATtiny, ATmega, 8051, STM8, STM32, ESP32, PIC...) → điền Mã Hàng bạn đặt → tải về file <code>info.json</code>.</li>
-      <li>Bỏ <code>info.json</code> + các file <code>.hex</code>/<code>.bin</code> (và file mã nguồn <code>.c</code> để backup kín trên GitHub) vào thư mục Mã Hàng đó.</li>
-      <li>Vào GitHub → thư mục <code>firmware/</code> → <b>Add file → Upload files</b> → kéo thả nguyên thư mục Mã Hàng → <b>Commit changes</b>.</li>
-      <li>Sau ~20 giây, Cloudflare tự build xong — vào web bấm lọc theo MCU hoặc gõ đúng Mã Hàng là có ngay code + bảng tùy chỉnh thông số cho khách!</li>
+    <ol style="padding-left:20px; display:flex; flex-direction:column; gap:10px; font-size:0.9rem; color:#cbd5e1;">
+      <li>Bấm <b>＋ Thêm mã hàng</b> → đặt Mã Hàng theo ý bạn → chọn MCU → bấm <b>Tải info.json</b>.</li>
+      <li>Tạo 1 thư mục trên máy đặt đúng tên <b>Mã Hàng</b>, bỏ <code>info.json</code> + file <code>.hex</code>/<code>.bin</code> (và file mã nguồn <code>.c</code> để backup kín) vào trong.</li>
+      <li>Vào GitHub → mở thư mục <code>firmware/</code> → <b>Add file → Upload files</b> → kéo thả nguyên thư mục đó vào → <b>Commit changes</b>.</li>
+      <li>Sau ~20 giây web tự cập nhật (file mã nguồn <code>.c</code> chỉ giữ kín trên GitHub, không lộ ra web).</li>
     </ol>
   </div>
 </div>
@@ -521,9 +611,6 @@
 <div class="toast" id="toast">Đã sao chép!</div>
 
 <script>
-/* =========================================================================
- * 1. SUPPORTED MCU FAMILIES (Always shown in filter bar + presets)
- * ========================================================================= */
 const MCU_FAMILIES = [
   { id: 'ATtiny13',  label: 'ATtiny13 / 13A',  match: ['attiny13', 'tiny13'] },
   { id: 'ATmega8',   label: 'ATmega8 / 8A',    match: ['atmega8', 'mega8'] },
@@ -536,382 +623,450 @@ const MCU_FAMILIES = [
 ];
 
 const MCU_PRESETS = {
-  'ATtiny13A':   { pkg:'SOIC-8',   clock:'1.2 MHz nội (9.6MHz / 8)', prog:'ProgISP (USB ISP V2.0) / USBasp', flow:'0x6A', fhigh:'0xFF', fext:'', fnote:'Mặc định nhà máy — chip mới không cần sửa Fuse', isp:'1:RST(PB5) | 2:SCK(PB2) | 3:MISO(PB1) | 4:MOSI(PB0) | 5:VCC | 6:GND' },
-  'ATmega8A':    { pkg:'TQFP-32',  clock:'8 MHz nội',                prog:'ProgISP (USB ISP V2.0) / USBasp', flow:'0xE4', fhigh:'0xD9', fext:'', fnote:'8 MHz nội (nếu dùng thạch anh ngoài 16MHz: Low=0xFF, High=0xD9)', isp:'1:MOSI | 2:VCC | 3:GND | 4:RST | 5:SCK | 6:MISO' },
-  'ATmega328P':  { pkg:'TQFP-32',  clock:'16 MHz thạch anh ngoài',   prog:'ProgISP / USBasp / ArduinoISP',   flow:'0xFF', fhigh:'0xDE', fext:'0xFD', fnote:'Chuẩn Arduino 16MHz', isp:'1:MISO | 2:VCC | 3:SCK | 4:MOSI | 5:RST | 6:GND' },
-  'AT89S52':     { pkg:'DIP-40',   clock:'11.0592 MHz / 12 MHz',     prog:'ProgISP (USB ISP V2.0)',          flow:'',     fhigh:'',     fext:'', fnote:'89S52 không có Fuse bit (chỉ chọn chip AT89S52 rồi Auto)', isp:'MOSI(P1.5) | MISO(P1.6) | SCK(P1.7) | RST | VCC | GND' },
-  'STM8S003F3':  { pkg:'TSSOP-20', clock:'16 MHz HSI nội',           prog:'ST-Link V2 (STVP)',               flow:'',     fhigh:'',     fext:'', fnote:'Nạp qua cổng SWIM bằng ST Visual Programmer (STVP)', isp:'1:VCC(3.3V) | 2:SWIM | 3:GND | 4:NRST' },
-  'STM32F103C8': { pkg:'LQFP-48',  clock:'72 MHz (HSE 8MHz)',        prog:'ST-Link V2 (STM32CubeProg)',      flow:'',     fhigh:'',     fext:'', fnote:'Nạp .hex/.bin qua SWD (địa chỉ Flash 0x08000000)', isp:'1:3V3 | 2:SWDIO | 3:SWCLK | 4:GND | 5:NRST' },
-  'ESP32':       { pkg:'Module',   clock:'240 MHz',                  prog:'USB-UART / ESP Flash Tool',       flow:'',     fhigh:'',     fext:'', fnote:'Nạp .bin qua UART (giữ BOOT khi reset)', isp:'TX | RX | GND | 3V3 | IO0(BOOT) | EN' },
-  'PIC16F887':   { pkg:'TQFP-44',  clock:'8 MHz nội',                prog:'PICkit3 / PICkit2',               flow:'',     fhigh:'',     fext:'', fnote:'Config bits đã nhúng sẵn trong file .hex', isp:'1:MCLR | 2:VDD | 3:GND | 4:PGD | 5:PGC' }
+  'ATtiny13A':   { clock:'1.2 MHz nội (9.6MHz / 8)', prog:'ProgISP (USB ISP V2.0) / USBasp', flow:'0x6A', fhigh:'0xFF', fnote:'Mặc định nhà máy — chip mới không cần sửa Fuse', isp:'1:RST(PB5) | 2:SCK(PB2) | 3:MISO(PB1) | 4:MOSI(PB0) | 5:VCC | 6:GND' },
+  'ATmega8A':    { clock:'8 MHz nội',                prog:'ProgISP (USB ISP V2.0) / USBasp', flow:'0xE4', fhigh:'0xD9', fnote:'8 MHz nội (thạch anh 16MHz: Low=0xFF, High=0xD9)', isp:'1:MOSI | 2:VCC | 3:GND | 4:RST | 5:SCK | 6:MISO' },
+  'ATmega328P':  { clock:'16 MHz thạch anh ngoài',   prog:'ProgISP / USBasp',                flow:'0xFF', fhigh:'0xDE', fnote:'Chuẩn 16MHz (Ext: 0xFD)', isp:'1:MISO | 2:VCC | 3:SCK | 4:MOSI | 5:RST | 6:GND' },
+  'AT89S52':     { clock:'11.0592 / 12 MHz',         prog:'ProgISP (USB ISP V2.0)',          flow:'',     fhigh:'',     fnote:'89S52 không dùng Fuse bit', isp:'MOSI(P1.5) | MISO(P1.6) | SCK(P1.7) | RST | VCC | GND' },
+  'STM8S003F3':  { clock:'16 MHz HSI nội',           prog:'ST-Link V2 (STVP)',               flow:'',     fhigh:'',     fnote:'Nạp qua cổng SWIM bằng STVP', isp:'1:VCC(3.3V) | 2:SWIM | 3:GND | 4:NRST' },
+  'STM32F103C8': { clock:'72 MHz',                   prog:'ST-Link V2 (STM32CubeProg)',      flow:'',     fhigh:'',     fnote:'Nạp qua SWD (địa chỉ 0x08000000)', isp:'1:3V3 | 2:SWDIO | 3:SWCLK | 4:GND | 5:NRST' },
+  'ESP32':       { clock:'240 MHz',                  prog:'USB-UART / ESP Flash Tool',       flow:'',     fhigh:'',     fnote:'Nạp .bin qua UART', isp:'TX | RX | GND | 3V3 | IO0(BOOT) | EN' },
+  'PIC16F887':   { clock:'8 MHz nội',                prog:'PICkit3 / PICkit2',               flow:'',     fhigh:'',     fnote:'Config bits nằm sẵn trong file .hex', isp:'1:MCLR | 2:VDD | 3:GND | 4:PGD | 5:PGC' }
 };
 
 let CATALOG = { projects: [], projectCount: 0, fileCount: 0, generatedAt: '' };
 let selectedMcu = 'ALL';
-const customState = {};   // projIndex -> { key: rawIntValue }
-const baseFileCache = {}; // url -> { isHex, bytes }
+let activeIdx = 0;
+let activeTab = 'custom'; // 'custom' | 'files' | 'guide'
+const customState = {};
+const baseCache = {};
 
-function norm(s) {
-  return (s || '').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
-}
-function esc(s) {
-  return (s || '').toString().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
+const norm = s => (s || '').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+const esc = s => (s || '').toString().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const fmtB = b => b < 1024 ? b + ' B' : (b / 1024).toFixed(2) + ' KB';
+
 function showToast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg;
   t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 1900);
+  setTimeout(() => t.classList.remove('show'), 1800);
 }
 function copyText(txt, label) {
   navigator.clipboard.writeText(txt).then(() => showToast('Đã copy ' + (label || txt)));
 }
-function formatBytes(b) {
-  return b < 1024 ? b + ' B' : (b / 1024).toFixed(2) + ' KB';
-}
 
-function projectMatchesMcu(proj, famId) {
+function matchesMcu(proj, famId) {
   if (famId === 'ALL') return true;
   const m = norm(proj.mcu);
   const fam = MCU_FAMILIES.find(f => f.id === famId);
-  if (fam) return fam.match.some(k => m.includes(k));
-  return m === norm(famId);
+  return fam ? fam.match.some(k => m.includes(k)) : m === norm(famId);
 }
 
-async function loadCatalog() {
+async function init() {
   try {
     const res = await fetch('catalog.json?v=' + Date.now());
     if (!res.ok) throw new Error('HTTP ' + res.status);
     CATALOG = await res.json();
-    // Init customizer default states
     CATALOG.projects.forEach((p, idx) => {
-      if (p.patchConfig && Array.isArray(p.patchConfig.params)) {
+      if (p.patchConfig && p.patchConfig.params) {
         customState[idx] = {};
         p.patchConfig.params.forEach(pr => { customState[idx][pr.key] = pr.default; });
       }
     });
-    renderStats();
-    renderChips();
-    renderList();
+    document.getElementById('updated-label').textContent = CATALOG.generatedAt ? CATALOG.generatedAt.slice(0, 10) : '';
+    renderMcuSelect();
+    renderSidebar();
   } catch (e) {
-    document.getElementById('project-list').innerHTML =
-      `<div class="empty"><h3>Không tải được catalog.json</h3><p style="margin-top:6px;">Chi tiết: ${esc(e.message)}</p></div>`;
+    document.getElementById('detail-view').innerHTML = `<div class="empty-state">Lỗi tải catalog.json: ${esc(e.message)}</div>`;
   }
 }
 
-function renderStats() {
-  const dt = CATALOG.generatedAt ? CATALOG.generatedAt.slice(0, 10) : '—';
-  document.getElementById('stats-bar').innerHTML = `
-    <div class="stat-pill">Mã hàng: <b>${CATALOG.projectCount || 0}</b></div>
-    <div class="stat-pill">File nạp: <b>${CATALOG.fileCount || 0}</b></div>
-    <div class="stat-pill">Cập nhật: <b>${esc(dt)}</b></div>
-  `;
-}
-
-function renderChips() {
-  let html = '<span class="chip-label">Lọc MCU hỗ trợ:</span>';
-  html += `<button class="chip ${selectedMcu==='ALL'?'active':''}" onclick="setMcu('ALL')">Tất cả (${CATALOG.projects.length})</button>`;
-
+function renderMcuSelect() {
+  const sel = document.getElementById('mcu-select');
+  let opts = `<option value="ALL">Tất cả dòng MCU (${CATALOG.projects.length})</option>`;
   for (const fam of MCU_FAMILIES) {
-    const cnt = CATALOG.projects.filter(p => projectMatchesMcu(p, fam.id)).length;
-    html += `<button class="chip ${selectedMcu===fam.id?'active':''} ${cnt===0?'zero':''}" onclick="setMcu('${esc(fam.id)}')">${esc(fam.label)} (${cnt})</button>`;
+    const c = CATALOG.projects.filter(p => matchesMcu(p, fam.id)).length;
+    opts += `<option value="${esc(fam.id)}" ${selectedMcu===fam.id?'selected':''}>${esc(fam.label)} (${c})</option>`;
   }
-
-  // Also include any custom MCU not matching preset families
-  const extraMcus = [...new Set(CATALOG.projects.map(p => p.mcu).filter(Boolean))]
+  const extra = [...new Set(CATALOG.projects.map(p => p.mcu).filter(Boolean))]
     .filter(m => !MCU_FAMILIES.some(f => f.match.some(k => norm(m).includes(k))));
-  for (const m of extraMcus) {
-    const cnt = CATALOG.projects.filter(p => p.mcu === m).length;
-    html += `<button class="chip ${selectedMcu===m?'active':''}" onclick="setMcu('${esc(m)}')">${esc(m)} (${cnt})</button>`;
+  for (const m of extra) {
+    const c = CATALOG.projects.filter(p => p.mcu === m).length;
+    opts += `<option value="${esc(m)}" ${selectedMcu===m?'selected':''}>${esc(m)} (${c})</option>`;
+  }
+  sel.innerHTML = opts;
+}
+
+function onMcuChange(val) {
+  selectedMcu = val;
+  renderSidebar();
+}
+
+function getFiltered() {
+  const q = norm(document.getElementById('search-input').value.trim());
+  return CATALOG.projects.map((p, idx) => ({ p, idx })).filter(({ p }) => {
+    if (!matchesMcu(p, selectedMcu)) return false;
+    if (!q) return true;
+    const hay = norm([
+      p.code, ...(p.aliases || []), p.name, p.category, p.mcu,
+      ...(p.tags || []), ...(p.files || []).map(f => f.filename + ' ' + f.label)
+    ].join(' '));
+    return q.split(/\s+/).every(tok => hay.includes(tok));
+  });
+}
+
+function renderSidebar() {
+  const list = getFiltered();
+  document.getElementById('count-label').textContent = `${list.length} mã hàng`;
+  const el = document.getElementById('sku-list');
+
+  if (list.length === 0) {
+    el.innerHTML = `<div style="padding:18px 8px;text-align:center;color:var(--text-soft);font-size:0.84rem;">Chưa có mã hàng nào khớp bộ lọc.</div>`;
+    document.getElementById('detail-view').innerHTML = `
+      <div class="empty-state">
+        <p style="font-size:1rem;color:#fff;margin-bottom:8px;">Chưa có mã hàng trong mục này</p>
+        <p style="font-size:0.86rem;margin-bottom:16px;">Bấm <b>＋ Thêm mã hàng</b> để tạo thư mục lưu code mới cho dòng MCU này.</p>
+        <button class="btn btn-primary" onclick="openModal('modal-new')">＋ Thêm mã hàng mới</button>
+      </div>`;
+    return;
   }
 
-  document.getElementById('mcu-chips').innerHTML = html;
-}
-
-function setMcu(m) {
-  selectedMcu = m;
-  renderChips();
-  renderList();
-}
-
-/* =========================================================================
- * 2. GENERIC INTEL HEX / BIN PATCHER (Works for ANY project with patchConfig)
- * ========================================================================= */
-function parseHexToBytes(text) {
-  const mem = new Uint8Array(65536).fill(0xFF);
-  let maxAddr = 0;
-  let extAddr = 0;
-  for (const raw of text.split(/\r?\n/)) {
-    const line = raw.trim();
-    if (!line.startsWith(':')) continue;
-    const len = parseInt(line.substr(1, 2), 16);
-    const addr = parseInt(line.substr(3, 4), 16);
-    const type = parseInt(line.substr(7, 2), 16);
-    if (type === 0x04) {
-      extAddr = parseInt(line.substr(9, 4), 16) << 16;
-    } else if (type === 0x00) {
-      const fullAddr = extAddr + addr;
-      for (let i = 0; i < len; i++) {
-        mem[fullAddr + i] = parseInt(line.substr(9 + i * 2, 2), 16);
-      }
-      if (fullAddr + len > maxAddr) maxAddr = fullAddr + len;
-    }
+  if (!list.some(item => item.idx === activeIdx)) {
+    activeIdx = list[0].idx;
+    const p = CATALOG.projects[activeIdx];
+    activeTab = (p.patchConfig && p.patchConfig.params) ? 'custom' : 'files';
   }
-  return mem.slice(0, maxAddr);
+
+  el.innerHTML = list.map(({ p, idx }) => `
+    <button class="sku-item ${idx === activeIdx ? 'active' : ''}" onclick="selectProject(${idx})">
+      <div class="code">
+        <span>${esc(p.code)}</span>
+        <span class="mcu-tag">${esc(p.mcu)}</span>
+      </div>
+      <div class="name">${esc(p.name)}</div>
+    </button>
+  `).join('');
+
+  renderDetail();
 }
 
-function bytesToHexLines(bytes) {
-  const lines = [];
-  for (let addr = 0; addr < bytes.length; addr += 16) {
-    const chunkLen = Math.min(16, bytes.length - addr);
-    let sum = chunkLen + ((addr >> 8) & 0xFF) + (addr & 0xFF);
-    let hex = ':' + chunkLen.toString(16).padStart(2, '0') + addr.toString(16).padStart(4, '0') + '00';
-    for (let i = 0; i < chunkLen; i++) {
-      const b = bytes[addr + i];
-      sum += b;
-      hex += b.toString(16).padStart(2, '0');
-    }
-    hex += ((-sum) & 0xFF).toString(16).padStart(2, '0');
-    lines.push(hex.toUpperCase());
-  }
-  lines.push(':00000001FF');
-  return lines;
+function selectProject(idx) {
+  activeIdx = idx;
+  const p = CATALOG.projects[idx];
+  const hasPatch = p.patchConfig && p.patchConfig.params && p.patchConfig.params.length > 0;
+  if (activeTab === 'custom' && !hasPatch) activeTab = 'files';
+  renderSidebar();
 }
 
-function hexStrToBytes(hexStr) {
-  const clean = hexStr.replace(/\s+/g, '');
-  const out = [];
-  for (let i = 0; i < clean.length; i += 2) out.push(parseInt(clean.substr(i, 2), 16));
-  return out;
+function setTab(t) {
+  activeTab = t;
+  renderDetail();
 }
 
-async function fetchBaseBinary(proj) {
-  const baseName = proj.patchConfig.baseFile;
-  const fObj = (proj.files || []).find(f => f.filename === baseName);
-  const url = fObj ? fObj.url : `firmware/${encodeURIComponent(proj.folder)}/${encodeURIComponent(baseName)}`;
-  if (baseFileCache[url]) return baseFileCache[url];
-  const res = await fetch(url + '?v=' + Date.now());
-  if (!res.ok) throw new Error('Không tải được file gốc ' + baseName);
-  const isHex = baseName.toLowerCase().endsWith('.hex');
-  const bytes = isHex ? parseHexToBytes(await res.text()) : new Uint8Array(await res.arrayBuffer());
-  baseFileCache[url] = { isHex, bytes, baseName };
-  return baseFileCache[url];
-}
-
-function formatParamValue(pr, raw) {
-  if (pr.type === 'select') {
-    const opt = (pr.options || []).find(o => Number(o.value) === Number(raw));
-    return opt ? opt.label : String(raw);
-  }
-  if (pr.key === 'max_on_sec' && Number(raw) === 0) return 'Tắt (mở suốt)';
+/* ===== DETAIL VIEW ===== */
+function formatVal(pr, raw) {
+  if (pr.key === 'max_on_sec' && Number(raw) === 0) return 'Tắt';
   const sc = pr.scale !== undefined ? pr.scale : 1;
   const dec = pr.decimals !== undefined ? pr.decimals : (sc < 1 ? 1 : 0);
   return (Number(raw) * sc).toFixed(dec) + (pr.unit ? ' ' + pr.unit : '');
 }
 
-function buildCustomSummary(proj, st) {
-  if (st.mode !== undefined && st.t_min_ds !== undefined && st.t_max_ds !== undefined && st.mult !== undefined) {
+function buildSummary(proj, st) {
+  if (st.mode !== undefined && st.t_min_ds !== undefined) {
     if (Number(st.mode) === 0) {
-      const t1min = (st.t_min_ds * 0.1).toFixed(1);
-      const t1max = (st.t_max_ds * 0.1).toFixed(1);
-      const t2min = (st.t_min_ds * st.mult * 0.1).toFixed(1);
-      const t2max = (st.t_max_ds * st.mult * 0.1).toFixed(1);
-      return `🚽 Bồn Tiểu Nam (Cách A): Xả tráng T = ${t1min}s – ${t1max}s  |  Xả sạch lần 2 (×${st.mult}) = ${t2min}s – ${t2max}s  |  Lọc vào ${(st.detect_ds*0.1).toFixed(1)}s / ra ${(st.leave_ds*0.1).toFixed(1)}s`;
-    } else {
-      const maxTxt = Number(st.max_on_sec) === 0 ? 'Không giới hạn' : `Tự ngắt sau ${st.max_on_sec}s`;
-      return `💧 Xả Nước Không Delay: Đóng/mở trực tiếp theo cảm biến  |  Lọc nhiễu ${st.debounce_10ms * 10}ms  |  Chống kẹt: ${maxTxt}`;
+      const a1 = (st.t_min_ds * 0.1).toFixed(1), a2 = (st.t_max_ds * 0.1).toFixed(1);
+      const b1 = (st.t_min_ds * st.mult * 0.1).toFixed(1), b2 = (st.t_max_ds * st.mult * 0.1).toFixed(1);
+      return `Xả tráng lần 1: ${a1}s – ${a2}s  →  Xả sạch lần 2 (×${st.mult}): ${b1}s – ${b2}s`;
     }
+    return `Xả trực tiếp theo cảm biến  •  Lọc nhiễu: ${st.debounce_10ms * 10} ms  •  Chống kẹt: ${Number(st.max_on_sec) === 0 ? 'Tắt' : st.max_on_sec + 's'}`;
   }
-  return proj.patchConfig.params.map(pr => `${pr.label}: ${formatParamValue(pr, st[pr.key])}`).join(' • ');
+  return proj.patchConfig.params.map(pr => `${pr.label}: ${formatVal(pr, st[pr.key])}`).join(' • ');
 }
 
-async function generatePatchedBinary(idx) {
-  const proj = CATALOG.projects[idx];
-  const st = customState[idx];
-  const base = await fetchBaseBinary(proj);
-  const mem = new Uint8Array(base.bytes); // copy
-  const magic = hexStrToBytes(proj.patchConfig.magicHex);
+function renderDetail() {
+  const p = CATALOG.projects[activeIdx];
+  if (!p) return;
+  const hasPatch = p.patchConfig && p.patchConfig.params && p.patchConfig.params.length > 0;
+  const st = customState[activeIdx] || {};
 
-  let pos = -1;
-  for (let i = 0; i <= mem.length - magic.length; i++) {
-    let ok = true;
-    for (let j = 0; j < magic.length; j++) {
-      if (mem[i + j] !== magic[j]) { ok = false; break; }
-    }
-    if (ok) { pos = i; break; }
-  }
-  if (pos < 0) throw new Error('Không tìm thấy dấu hiệu cấu hình ' + proj.patchConfig.magicHex + ' trong file nạp!');
+  let bodyHtml = '';
 
-  for (const pr of proj.patchConfig.params) {
-    const val = Number(st[pr.key]);
-    if (pr.size === 2) {
-      mem[pos + pr.offset] = val & 0xFF;
-      mem[pos + pr.offset + 1] = (val >> 8) & 0xFF;
-    } else {
-      mem[pos + pr.offset] = val & 0xFF;
-    }
+  /* TAB 1: CUSTOMIZER */
+  if (activeTab === 'custom' && hasPatch) {
+    const modeParam = p.patchConfig.params.find(pr => pr.type === 'select');
+    const modeHtml = modeParam ? `
+      <div class="mode-switch">
+        ${modeParam.options.map(o => `
+          <button class="mode-opt ${Number(st[modeParam.key])===Number(o.value)?'active':''}"
+                  onclick="onModeChange('${esc(modeParam.key)}', ${o.value})">
+            ${esc(o.label.replace(/^\d+\s*—\s*/, ''))}
+          </button>`).join('')}
+      </div>` : '';
+
+    const sliders = p.patchConfig.params.filter(pr => pr.type !== 'select').map(pr => {
+      if (pr.showWhen) {
+        for (const [k, req] of Object.entries(pr.showWhen)) {
+          if (Number(st[k]) !== Number(req)) return '';
+        }
+      }
+      const cur = st[pr.key];
+      return `
+        <div class="slider-item">
+          <label><span>${esc(pr.label)}</span><span class="val" id="val-${esc(pr.key)}">${esc(formatVal(pr, cur))}</span></label>
+          <input type="range" id="rng-${esc(pr.key)}" min="${pr.min}" max="${pr.max}" step="${pr.step || 1}" value="${cur}"
+                 oninput="onSliderMove('${esc(pr.key)}', this.value)">
+        </div>`;
+    }).join('');
+
+    bodyHtml = `
+      <div class="box">
+        ${modeHtml}
+        <div class="summary-banner" id="live-summary">${esc(buildSummary(p, st))}</div>
+        <div class="slider-grid">${sliders}</div>
+        <div class="action-bar">
+          <button class="btn btn-green btn-lg" onclick="downloadPatched()">⬇ Tải file .HEX để nạp</button>
+          ${p.patchConfig.avrWebUsb ? `<button class="btn btn-primary btn-lg" onclick="flashWebUsb()">⚡ Nạp trực tiếp (USBasp)</button>` : ''}
+          <button class="btn btn-ghost" onclick="resetParams()">↺ Mặc định</button>
+          ${p.toolUrl ? `<a class="btn btn-ghost" href="${esc(p.toolUrl)}">🧪 Mô phỏng</a>` : ''}
+        </div>
+        <div class="status-line" id="status-line"></div>
+      </div>`;
   }
-  return { mem, isHex: base.isHex, pos, proj, st };
+
+  /* TAB 2: FILES */
+  if (activeTab === 'files') {
+    const rows = (p.files || []).map(f => `
+      <div class="file-item">
+        <div>
+          <div class="fname">${esc(f.label)}</div>
+          ${f.description ? `<div class="fdesc">${esc(f.description)}</div>` : ''}
+          <div class="fmeta">${esc(f.filename)} • ${esc(f.ext)} • Flash: ${fmtB(f.flashBytes)}</div>
+        </div>
+        <a class="btn btn-green btn-sm" href="${esc(f.url)}" download="${esc(f.filename)}">⬇ Tải ${esc(f.ext)}</a>
+      </div>`).join('');
+    bodyHtml = `
+      <div class="box">
+        <div class="box-title">Thư mục: firmware/${esc(p.folder)}/</div>
+        ${rows || '<div style="color:var(--text-soft);">Chưa có file .hex/.bin.</div>'}
+      </div>`;
+  }
+
+  /* TAB 3: FUSE & ISP */
+  if (activeTab === 'guide') {
+    const fuseHtml = p.fuses && (p.fuses.low || p.fuses.high || p.fuses.ext) ? `
+      <div class="box">
+        <div class="box-title">Cấu hình Fuse Bit (Click vào ô để copy)</div>
+        <div class="fuse-row">
+          ${p.fuses.low  ? `<div class="fuse-card" onclick="copyText('${esc(p.fuses.low)}','Fuse Low')"><div class="flabel">Fuse Low</div><div class="fval">${esc(p.fuses.low)}</div></div>` : ''}
+          ${p.fuses.high ? `<div class="fuse-card" onclick="copyText('${esc(p.fuses.high)}','Fuse High')"><div class="flabel">Fuse High</div><div class="fval">${esc(p.fuses.high)}</div></div>` : ''}
+          ${p.fuses.ext  ? `<div class="fuse-card" onclick="copyText('${esc(p.fuses.ext)}','Fuse Ext')"><div class="flabel">Fuse Ext</div><div class="fval">${esc(p.fuses.ext)}</div></div>` : ''}
+        </div>
+        ${p.fuses.note ? `<div class="fuse-hint">${esc(p.fuses.note)}</div>` : ''}
+      </div>` : '';
+
+    const pins = (p.ispPinout || '').split('|').map(x => x.trim()).filter(Boolean);
+    const ispHtml = pins.length ? `
+      <div class="box">
+        <div class="box-title">Sơ đồ chân nạp • ${esc(p.programmer || '')}</div>
+        <div class="pin-strip">${pins.map(pin => `<div class="pin-chip">${esc(pin)}</div>`).join('')}</div>
+      </div>` : '';
+
+    const notesHtml = (p.notes && p.notes.length) ? `
+      <div class="box">
+        <div class="box-title">Lưu ý kỹ thuật &amp; Jumper</div>
+        <ul class="notes-ul">${p.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>
+      </div>` : '';
+
+    bodyHtml = fuseHtml + ispHtml + notesHtml;
+  }
+
+  document.getElementById('detail-view').innerHTML = `
+    <div class="detail-header">
+      <div>
+        <div class="detail-code" title="Bấm để copy mã hàng" onclick="copyText('${esc(p.code)}','Mã ${esc(p.code)}')">
+          ${esc(p.code)} <span style="font-size:0.75rem;opacity:0.75;">📋</span>
+        </div>
+        <div class="detail-title">${esc(p.name)}</div>
+        <div class="detail-sub">
+          <span>MCU: <b style="color:#e2e8f0;">${esc(p.mcu)}</b>${p.package ? ' (' + esc(p.package) + ')' : ''}</span>
+          ${p.clock ? `<span>Xung: <b style="color:#e2e8f0;">${esc(p.clock)}</b></span>` : ''}
+          <span>Phiên bản: <b style="color:#e2e8f0;">${esc(p.version)}</b></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      ${hasPatch ? `<button class="tab ${activeTab==='custom'?'active':''}" onclick="setTab('custom')">🎛 Chỉnh thông số &amp; Tải nạp</button>` : ''}
+      <button class="tab ${activeTab==='files'?'active':''}" onclick="setTab('files')">📦 File nạp sẵn (${(p.files||[]).length})</button>
+      <button class="tab ${activeTab==='guide'?'active':''}" onclick="setTab('guide')">⚙ Fuse &amp; Chân nạp</button>
+    </div>
+
+    ${bodyHtml}
+  `;
 }
 
-function toggleCustomizer(idx) {
-  const el = document.getElementById('cust-' + idx);
-  if (!el) return;
-  const open = el.classList.toggle('open');
-  if (open) renderCustomizerFields(idx);
+function onModeChange(key, val) {
+  customState[activeIdx][key] = Number(val);
+  renderDetail();
 }
 
-function onCustChange(idx, key, val) {
-  const st = customState[idx];
+function onSliderMove(key, val) {
+  const p = CATALOG.projects[activeIdx];
+  const st = customState[activeIdx];
   st[key] = Number(val);
-  // Keep t_max >= t_min automatically
   if (key === 't_min_ds' && st.t_max_ds !== undefined && st.t_max_ds < st.t_min_ds) {
     st.t_max_ds = st.t_min_ds;
+    const rMax = document.getElementById('rng-t_max_ds');
+    if (rMax) rMax.value = st.t_max_ds;
   }
   if (key === 't_max_ds' && st.t_min_ds !== undefined && st.t_max_ds < st.t_min_ds) {
     st.t_min_ds = st.t_max_ds;
+    const rMin = document.getElementById('rng-t_min_ds');
+    if (rMin) rMin.value = st.t_min_ds;
   }
-  renderCustomizerFields(idx);
+  for (const pr of p.patchConfig.params) {
+    const vEl = document.getElementById('val-' + pr.key);
+    if (vEl) vEl.textContent = formatVal(pr, st[pr.key]);
+  }
+  const sumEl = document.getElementById('live-summary');
+  if (sumEl) sumEl.textContent = buildSummary(p, st);
 }
 
-function resetCust(idx) {
-  const proj = CATALOG.projects[idx];
-  proj.patchConfig.params.forEach(pr => { customState[idx][pr.key] = pr.default; });
-  renderCustomizerFields(idx);
-  showToast('Đã đưa thông số về mặc định');
+function resetParams() {
+  const p = CATALOG.projects[activeIdx];
+  p.patchConfig.params.forEach(pr => { customState[activeIdx][pr.key] = pr.default; });
+  renderDetail();
+  showToast('Đã đặt lại mặc định');
 }
 
-function renderCustomizerFields(idx) {
-  const proj = CATALOG.projects[idx];
-  const st = customState[idx];
-  const sumEl = document.getElementById('cust-sum-' + idx);
-  if (sumEl) sumEl.textContent = buildCustomSummary(proj, st);
-
-  const gridEl = document.getElementById('cust-grid-' + idx);
-  if (!gridEl) return;
-
-  gridEl.innerHTML = proj.patchConfig.params.map(pr => {
-    if (pr.showWhen) {
-      for (const [k, reqVal] of Object.entries(pr.showWhen)) {
-        if (Number(st[k]) !== Number(reqVal)) return '';
-      }
+/* ===== HEX / BIN PATCHING ===== */
+function parseHex(text) {
+  const mem = new Uint8Array(65536).fill(0xFF);
+  let maxAddr = 0, ext = 0;
+  for (const raw of text.split(/\r?\n/)) {
+    const l = raw.trim();
+    if (!l.startsWith(':')) continue;
+    const len = parseInt(l.substr(1,2),16), addr = parseInt(l.substr(3,4),16), type = parseInt(l.substr(7,2),16);
+    if (type === 4) ext = parseInt(l.substr(9,4),16) << 16;
+    else if (type === 0) {
+      for (let i = 0; i < len; i++) mem[ext + addr + i] = parseInt(l.substr(9 + i*2, 2), 16);
+      if (ext + addr + len > maxAddr) maxAddr = ext + addr + len;
     }
-    const cur = st[pr.key];
-    if (pr.type === 'select') {
-      const opts = (pr.options || []).map(o =>
-        `<option value="${o.value}" ${Number(cur)===Number(o.value)?'selected':''}>${esc(o.label)}</option>`
-      ).join('');
-      return `
-        <div class="cust-field" style="grid-column: 1 / -1;">
-          <label><span>${esc(pr.label)}</span></label>
-          <select onchange="onCustChange(${idx}, '${esc(pr.key)}', this.value)">${opts}</select>
-        </div>`;
-    }
-    return `
-      <div class="cust-field">
-        <label><span>${esc(pr.label)}</span><span class="val">${esc(formatParamValue(pr, cur))}</span></label>
-        <input type="range" min="${pr.min}" max="${pr.max}" step="${pr.step || 1}" value="${cur}"
-               oninput="onCustChange(${idx}, '${esc(pr.key)}', this.value)">
-      </div>`;
-  }).join('');
+  }
+  return mem.slice(0, maxAddr);
 }
 
-async function downloadPatched(idx) {
-  const logEl = document.getElementById('cust-log-' + idx);
+function toHexLines(bytes) {
+  const out = [];
+  for (let a = 0; a < bytes.length; a += 16) {
+    const n = Math.min(16, bytes.length - a);
+    let sum = n + ((a >> 8) & 255) + (a & 255);
+    let s = ':' + n.toString(16).padStart(2,'0') + a.toString(16).padStart(4,'0') + '00';
+    for (let i = 0; i < n; i++) { sum += bytes[a+i]; s += bytes[a+i].toString(16).padStart(2,'0'); }
+    out.push((s + ((-sum) & 255).toString(16).padStart(2,'0')).toUpperCase());
+  }
+  out.push(':00000001FF');
+  return out;
+}
+
+async function buildPatched() {
+  const p = CATALOG.projects[activeIdx];
+  const st = customState[activeIdx];
+  const baseName = p.patchConfig.baseFile;
+  const fObj = (p.files || []).find(f => f.filename === baseName);
+  const url = fObj ? fObj.url : `firmware/${encodeURIComponent(p.folder)}/${encodeURIComponent(baseName)}`;
+  if (!baseCache[url]) {
+    const r = await fetch(url + '?v=' + Date.now());
+    if (!r.ok) throw new Error('Không tải được ' + baseName);
+    const isHex = baseName.toLowerCase().endsWith('.hex');
+    baseCache[url] = { isHex, bytes: isHex ? parseHex(await r.text()) : new Uint8Array(await r.arrayBuffer()) };
+  }
+  const base = baseCache[url];
+  const mem = new Uint8Array(base.bytes);
+  const mHex = p.patchConfig.magicHex.replace(/\s+/g,'');
+  const magic = [];
+  for (let i = 0; i < mHex.length; i += 2) magic.push(parseInt(mHex.substr(i,2), 16));
+  let pos = -1;
+  for (let i = 0; i <= mem.length - magic.length; i++) {
+    if (magic.every((b, j) => mem[i+j] === b)) { pos = i; break; }
+  }
+  if (pos < 0) throw new Error('Không tìm thấy vùng cấu hình trong file gốc');
+  for (const pr of p.patchConfig.params) {
+    const v = Number(st[pr.key]);
+    mem[pos + pr.offset] = v & 255;
+    if (pr.size === 2) mem[pos + pr.offset + 1] = (v >> 8) & 255;
+  }
+  return { mem, isHex: base.isHex, p, st };
+}
+
+function setStatus(msg) {
+  const el = document.getElementById('status-line');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+}
+
+async function downloadPatched() {
   try {
-    const { mem, isHex, pos, proj, st } = await generatePatchedBinary(idx);
-    let blob, ext;
-    if (isHex) {
-      const lines = bytesToHexLines(mem);
-      blob = new Blob([lines.join('\r\n') + '\r\n'], { type: 'text/plain' });
-      ext = 'hex';
-      const lineIdx = Math.floor(pos / 16);
-      if (logEl) logEl.textContent = `✅ Đã tạo file .HEX tùy chỉnh (${mem.length} bytes Flash)\nDòng cấu hình (0x${(lineIdx*16).toString(16).padStart(4,'0')}): ${lines[lineIdx]}`;
-    } else {
-      blob = new Blob([mem], { type: 'application/octet-stream' });
-      ext = 'bin';
-      if (logEl) logEl.textContent = `✅ Đã tạo file .BIN tùy chỉnh (${mem.length} bytes)`;
-    }
-    let suffix = 'custom';
+    const { mem, isHex, p, st } = await buildPatched();
+    const blob = isHex
+      ? new Blob([toHexLines(mem).join('\r\n') + '\r\n'], { type: 'text/plain' })
+      : new Blob([mem], { type: 'application/octet-stream' });
+    let tag = 'custom';
     if (st.mode !== undefined && st.t_min_ds !== undefined) {
-      suffix = Number(st.mode) === 0
+      tag = Number(st.mode) === 0
         ? `BonTieuNam_T${(st.t_min_ds*0.1).toFixed(1)}-${(st.t_max_ds*0.1).toFixed(1)}s_x${st.mult}`
-        : `XaKhongDelay_${st.max_on_sec>0?'Max'+st.max_on_sec+'s':'Direct'}`;
+        : `XaKhongDelay${st.max_on_sec>0?'_Max'+st.max_on_sec+'s':''}`;
     }
-    const fname = `${proj.code}_${suffix}.${ext}`;
+    const fname = `${p.code}_${tag}.${isHex?'hex':'bin'}`;
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = fname;
     a.click();
     URL.revokeObjectURL(a.href);
+    setStatus(`✅ Đã xuất file: ${fname} (${mem.length} bytes Flash) — Mở ProgISP nạp ngay!`);
     showToast('Đã tải ' + fname);
-  } catch (e) {
-    if (logEl) logEl.textContent = '❌ Lỗi: ' + e.message;
-  }
+  } catch (e) { setStatus('❌ ' + e.message); }
 }
 
-/* Direct WebUSB USBasp flasher for customized AVR hex */
-async function flashPatchedWebUsb(idx) {
-  const logEl = document.getElementById('cust-log-' + idx);
-  const log = m => { if (logEl) { logEl.textContent += (logEl.textContent ? '\n' : '') + m; logEl.scrollTop = logEl.scrollHeight; } };
-  if (logEl) logEl.textContent = '';
-
+async function flashWebUsb() {
   if (!navigator.usb) {
-    log('❌ Trình duyệt không hỗ trợ WebUSB (dùng Chrome/Edge) — hãy bấm "Tải .HEX đã chỉnh" để nạp bằng ProgISP.');
+    setStatus('❌ Trình duyệt chưa hỗ trợ WebUSB — hãy bấm "Tải file .HEX để nạp" bằng ProgISP.');
     return;
   }
   let dev = null;
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   try {
-    const { mem, proj } = await generatePatchedBinary(idx);
-    const avr = proj.patchConfig.avrWebUsb;
+    const { mem, p } = await buildPatched();
+    const avr = p.patchConfig.avrWebUsb;
     dev = await navigator.usb.requestDevice({ filters: [{ vendorId: 0x16C0, productId: 0x05DC }] });
     await dev.open();
     if (dev.configuration === null) await dev.selectConfiguration(1);
     await dev.claimInterface(0);
-    const usbIn = async (req, val, i, len) => new Uint8Array((await dev.controlTransferIn({ requestType:'vendor', recipient:'device', request:req, value:val, index:i }, len)).data.buffer);
-    const usbOut = async (req, val, i, data) => { await dev.controlTransferOut({ requestType:'vendor', recipient:'device', request:req, value:val, index:i }, data); };
-    const spi = (b0,b1,b2,b3) => usbIn(3, (b1<<8)|b0, (b3<<8)|b2, 4);
+    const uIn = async (req, val, idx, len) => new Uint8Array((await dev.controlTransferIn({ requestType:'vendor', recipient:'device', request:req, value:val, index:idx }, len)).data.buffer);
+    const uOut = async (req, val, idx, data) => { await dev.controlTransferOut({ requestType:'vendor', recipient:'device', request:req, value:val, index:idx }, data); };
+    const spi = (a,b,c,d) => uIn(3, (b<<8)|a, (d<<8)|c, 4);
 
-    log('🔌 Đã kết nối USBasp — đang vào chế độ ISP...');
-    try { await usbIn(10, 7, 0, 1); } catch (_) {}
-    await usbIn(1, 0, 0, 0);
-    await sleep(30);
-    const en = await usbIn(5, 0, 0, 1);
-    if (en[0] !== 0) throw new Error('Không vào được ISP! Kiểm tra dây nạp & rút jumper PB2.');
+    setStatus('🔌 Đang kết nối USBasp & kiểm tra chip...');
+    try { await uIn(10, 7, 0, 1); } catch (_) {}
+    await uIn(1, 0, 0, 0); await sleep(30);
+    if ((await uIn(5, 0, 0, 1))[0] !== 0) throw new Error('Không vào được ISP (kiểm tra dây nạp & rút jumper PB2)');
+    const sig = [0,1,2].map(async i => (await spi(0x30,0,i,0))[3]);
+    const s = (await Promise.all(sig)).map(x => x.toString(16).padStart(2,'0').toUpperCase()).join('');
+    if (avr.signature && s !== avr.signature.toUpperCase()) throw new Error(`Sai chip! Cần ${avr.signature}, đọc được ${s}`);
 
-    const s0 = (await spi(0x30,0,0,0))[3], s1 = (await spi(0x30,0,1,0))[3], s2 = (await spi(0x30,0,2,0))[3];
-    const sig = [s0,s1,s2].map(x => x.toString(16).padStart(2,'0').toUpperCase()).join('');
-    log('Chip Signature: ' + sig);
-    if (avr.signature && sig !== avr.signature.toUpperCase()) {
-      throw new Error(`Sai chip! Cần ${avr.signature}, đọc được ${sig}`);
+    setStatus('⚡ Đang xóa & nạp Flash (' + mem.length + ' bytes)...');
+    await spi(0xAC, 0x80, 0, 0); await sleep(25);
+    const ps = avr.pageSize || 32;
+    const pad = new Uint8Array(Math.ceil(mem.length / ps) * ps).fill(0xFF); pad.set(mem);
+    for (let a = 0; a < pad.length; a += ps) { await uOut(6, a, (3<<8)|ps, pad.slice(a, a+ps)); await sleep(8); }
+    for (let a = 0; a < mem.length; a += ps) {
+      const rb = await uIn(4, a, 0, Math.min(ps, mem.length - a));
+      for (let i = 0; i < rb.length; i++) if (rb[i] !== mem[a+i]) throw new Error('Lỗi Verify tại 0x' + (a+i).toString(16));
     }
-
-    log('Xóa chip & đang ghi Flash (' + mem.length + ' bytes)...');
-    await spi(0xAC, 0x80, 0, 0);
-    await sleep(25);
-
-    const pageSize = avr.pageSize || 32;
-    const padded = new Uint8Array(Math.ceil(mem.length / pageSize) * pageSize).fill(0xFF);
-    padded.set(mem);
-    for (let addr = 0; addr < padded.length; addr += pageSize) {
-      await usbOut(6, addr, (3 << 8) | pageSize, padded.slice(addr, addr + pageSize));
-      await sleep(8);
-    }
-
-    log('Đang Verify Flash...');
-    for (let addr = 0; addr < mem.length; addr += pageSize) {
-      const len = Math.min(pageSize, mem.length - addr);
-      const rb = await usbIn(4, addr, 0, len);
-      for (let i = 0; i < len; i++) {
-        if (rb[i] !== mem[addr + i]) throw new Error('Lỗi Verify tại 0x' + (addr+i).toString(16));
-      }
-    }
-    log('✅ NẠP & VERIFY THÀNH CÔNG 100%!');
+    setStatus('✅ NẠP & VERIFY THÀNH CÔNG 100%!');
     showToast('Nạp chip thành công!');
-  } catch (e) {
-    log('❌ ' + e.message);
-  } finally {
+  } catch (e) { setStatus('❌ ' + e.message); }
+  finally {
     if (dev) {
       try { await dev.controlTransferIn({ requestType:'vendor', recipient:'device', request:2, value:0, index:0 }, 0); } catch (_) {}
       try { await dev.close(); } catch (_) {}
@@ -919,207 +1074,69 @@ async function flashPatchedWebUsb(idx) {
   }
 }
 
-/* =========================================================================
- * 3. RENDER PROJECT LIST
- * ========================================================================= */
-function renderList() {
-  const q = norm(document.getElementById('search-input').value.trim());
-  const indexed = CATALOG.projects.map((p, idx) => ({ p, idx })).filter(({ p }) => {
-    if (!projectMatchesMcu(p, selectedMcu)) return false;
-    if (!q) return true;
-    const hay = norm([
-      p.code, ...(p.aliases || []), p.name, p.category, p.mcu, p.package,
-      ...(p.tags || []), ...(p.files || []).map(f => f.filename + ' ' + f.label + ' ' + f.description)
-    ].join(' '));
-    return q.split(/\s+/).every(tok => hay.includes(tok));
-  });
-
-  const listEl = document.getElementById('project-list');
-  if (indexed.length === 0) {
-    listEl.innerHTML = `<div class="empty"><h3>Chưa có mã hàng nào trong nhóm này</h3><p style="margin-top:6px;">Bấm nút <b>＋ Tạo Mã Hàng Mới</b> ở góc trên-phải để tạo thư mục mã hàng cho dòng MCU này rồi đẩy lên GitHub.</p></div>`;
-    return;
-  }
-
-  listEl.innerHTML = indexed.map(({ p, idx }) => {
-    const fuses = p.fuses && (p.fuses.low || p.fuses.high || p.fuses.ext) ? `
-      <div class="fuse-box">
-        <div class="fuse-vals">
-          <b style="color:#fbbf24;">⚙ Fuse Bit:</b>
-          ${p.fuses.low  ? `<span class="fuse-chip" title="Click copy" onclick="copyText('${esc(p.fuses.low)}','Fuse Low')">Low: ${esc(p.fuses.low)}</span>` : ''}
-          ${p.fuses.high ? `<span class="fuse-chip" title="Click copy" onclick="copyText('${esc(p.fuses.high)}','Fuse High')">High: ${esc(p.fuses.high)}</span>` : ''}
-          ${p.fuses.ext  ? `<span class="fuse-chip" title="Click copy" onclick="copyText('${esc(p.fuses.ext)}','Fuse Ext')">Ext: ${esc(p.fuses.ext)}</span>` : ''}
-        </div>
-        ${p.fuses.note ? `<div class="fuse-note">${esc(p.fuses.note)}</div>` : ''}
-      </div>` : '';
-
-    const hasPatch = p.patchConfig && Array.isArray(p.patchConfig.params) && p.patchConfig.params.length > 0;
-    const customPanel = hasPatch ? `
-      <div class="customizer" id="cust-${idx}">
-        <div class="cust-head">
-          <h3>🎛 Điều Chỉnh Thông Số Theo Yêu Cầu Khách (Mã: ${esc(p.code)})</h3>
-          <button class="btn btn-outline btn-sm" onclick="resetCust(${idx})">↺ Về mặc định</button>
-        </div>
-        <div class="cust-summary" id="cust-sum-${idx}"></div>
-        <div class="cust-grid" id="cust-grid-${idx}"></div>
-        <div class="cust-actions">
-          <button class="btn btn-primary" onclick="downloadPatched(${idx})">⬇ Tải file .HEX đã chỉnh (nạp ProgISP)</button>
-          ${p.patchConfig.avrWebUsb ? `<button class="btn btn-green" onclick="flashPatchedWebUsb(${idx})">⚡ Nạp trực tiếp WebUSB (USBasp)</button>` : ''}
-        </div>
-        <div class="cust-log" id="cust-log-${idx}">Kéo thanh trượt phía trên để đổi thời gian/chế độ theo yêu cầu khách, rồi bấm tải file .HEX mới để nạp xuống mạch.</div>
-      </div>` : '';
-
-    const filesHtml = (p.files || []).map(f => `
-      <div class="file-row">
-        <div class="file-info">
-          <div class="file-name">
-            <span class="ext-tag">${esc(f.ext)}</span>
-            <span>${esc(f.label)}</span>
-            <span class="size-tag">Flash: ${formatBytes(f.flashBytes)}</span>
-          </div>
-          ${f.description ? `<div class="file-desc">${esc(f.description)}</div>` : ''}
-          <div class="file-fname">📁 firmware/${esc(p.folder)}/${esc(f.filename)}</div>
-        </div>
-        <div>
-          <a class="btn btn-green btn-sm" href="${esc(f.url)}" download="${esc(f.filename)}">⬇ Tải ${esc(f.ext)}</a>
-        </div>
-      </div>`).join('');
-
-    const notesHtml = (p.notes && p.notes.length) ? `
-      <div class="detail-block">
-        <h4>Lưu ý kỹ thuật &amp; Jumper</h4>
-        <ul class="notes-list">${p.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>
-      </div>` : '';
-
-    const ispHtml = p.ispPinout ? `
-      <div class="detail-block">
-        <h4>Sơ đồ chân nạp</h4>
-        <div class="isp-bar">${esc(p.ispPinout)}</div>
-        ${p.programmer ? `<div style="margin-top:6px;color:var(--muted);">Mạch nạp: <b style="color:#e2e8f0;">${esc(p.programmer)}</b></div>` : ''}
-      </div>` : '';
-
-    return `
-      <article class="project-card">
-        <div class="proj-head">
-          <div>
-            <div class="code-row">
-              <span class="sku-badge" title="Click để copy Mã Hàng" onclick="copyText('${esc(p.code)}','Mã hàng ${esc(p.code)}')">${esc(p.code)}</span>
-              <span class="badge badge-mcu">${esc(p.mcu)}${p.package ? ' • ' + esc(p.package) : ''}</span>
-              <span class="badge badge-ver">${esc(p.version)}</span>
-              ${p.category ? `<span class="badge">${esc(p.category)}</span>` : ''}
-            </div>
-            <div class="proj-title">${esc(p.name)}</div>
-            <div class="proj-meta">
-              <span>📁 Thư mục: <code>firmware/${esc(p.folder)}/</code></span>
-              ${p.clock ? `<span>⏱ Xung: <b>${esc(p.clock)}</b></span>` : ''}
-              ${p.updatedAt ? `<span>📅 ${esc(p.updatedAt)}</span>` : ''}
-            </div>
-          </div>
-          <div class="head-btns">
-            ${hasPatch ? `<button class="btn btn-primary" onclick="toggleCustomizer(${idx})">🎛 Chỉnh thông số &amp; Nạp</button>` : ''}
-            ${p.toolUrl ? `<a class="btn btn-purple" href="${esc(p.toolUrl)}">${esc(p.toolLabel || '🧪 Mô phỏng')}</a>` : ''}
-          </div>
-        </div>
-
-        ${customPanel}
-        ${fuses}
-        <div class="files-grid">${filesHtml || '<div style="color:var(--muted);font-size:0.85rem;">Chưa có file .hex/.bin trong thư mục này.</div>'}</div>
-        ${(ispHtml || notesHtml) ? `<div class="details-grid">${ispHtml}${notesHtml}</div>` : ''}
-      </article>
-    `;
-  }).join('');
-}
-
-/* =========================================================================
- * 4. MODAL & INFO.JSON GENERATOR
- * ========================================================================= */
-function openModal(id) {
-  document.getElementById(id).classList.add('open');
-  if (id === 'modal-gen') updateJsonGen();
-}
+/* ===== MODAL & INFO.JSON GENERATOR ===== */
+function openModal(id) { document.getElementById(id).classList.add('open'); if (id === 'modal-new') updateGen(); }
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
-function applyMcuPreset() {
-  const sel = document.getElementById('g-mcu-preset').value;
-  if (sel === 'CUSTOM') {
-    document.getElementById('g-mcu').value = '';
-    document.getElementById('g-mcu').focus();
-    updateJsonGen();
-    return;
-  }
-  const p = MCU_PRESETS[sel];
-  if (!p) return;
-  document.getElementById('g-mcu').value = sel;
-  document.getElementById('g-pkg').value = p.pkg;
-  document.getElementById('g-clock').value = p.clock;
-  document.getElementById('g-prog').value = p.prog;
-  document.getElementById('g-flow').value = p.flow;
-  document.getElementById('g-fhigh').value = p.fhigh;
-  document.getElementById('g-fext').value = p.fext;
-  document.getElementById('g-fnote').value = p.fnote;
-  document.getElementById('g-isp').value = p.isp;
-  updateJsonGen();
+function applyPreset() {
+  const v = document.getElementById('g-mcu-preset').value;
+  if (v === 'CUSTOM') { document.getElementById('g-mcu').value = ''; document.getElementById('g-mcu').focus(); updateGen(); return; }
+  const pr = MCU_PRESETS[v]; if (!pr) return;
+  document.getElementById('g-mcu').value = v;
+  document.getElementById('g-clock').value = pr.clock;
+  document.getElementById('g-prog').value = pr.prog;
+  document.getElementById('g-flow').value = pr.flow;
+  document.getElementById('g-fhigh').value = pr.fhigh;
+  document.getElementById('g-fnote').value = pr.fnote;
+  document.getElementById('g-isp').value = pr.isp;
+  updateGen();
 }
 
-function buildGenObj() {
-  const splitComma = v => v.split(',').map(x => x.trim()).filter(Boolean);
-  const files = document.getElementById('g-files').value
-    .split(/\r?\n/).map(l => l.trim()).filter(Boolean)
-    .map(l => {
-      const [filename, label, description] = l.split('|').map(x => (x || '').trim());
-      return { filename, label: label || filename, description: description || '' };
-    });
-  const notes = document.getElementById('g-notes').value
-    .split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-
-  return {
-    code: document.getElementById('g-code').value.trim() || 'MA-HANG-CUA-BAN',
-    aliases: splitComma(document.getElementById('g-aliases').value),
-    name: document.getElementById('g-name').value.trim() || 'Tên mạch mới',
-    category: document.getElementById('g-cat').value.trim() || 'Điều khiển',
+function updateGen() {
+  const files = document.getElementById('g-files').value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l => {
+    const [filename, label, description] = l.split('|').map(x => (x||'').trim());
+    return { filename, label: label || filename, description: description || '' };
+  });
+  const notes = document.getElementById('g-notes').value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  const obj = {
+    code: document.getElementById('g-code').value.trim() || 'MA-HANG-MOI',
+    aliases: [],
+    name: document.getElementById('g-name').value.trim() || 'Tên sản phẩm mới',
+    category: 'Điều khiển',
     mcu: document.getElementById('g-mcu').value.trim() || 'ATtiny13A',
-    package: document.getElementById('g-pkg').value.trim(),
+    package: '',
     clock: document.getElementById('g-clock').value.trim(),
     programmer: document.getElementById('g-prog').value.trim(),
-    version: document.getElementById('g-ver').value.trim() || 'v1.0',
+    version: 'v1.0',
     updatedAt: new Date().toISOString().slice(0, 10),
     fuses: {
       low: document.getElementById('g-flow').value.trim(),
       high: document.getElementById('g-fhigh').value.trim(),
-      ext: document.getElementById('g-fext').value.trim(),
+      ext: '',
       note: document.getElementById('g-fnote').value.trim()
     },
     ispPinout: document.getElementById('g-isp').value.trim(),
     notes,
-    tags: [document.getElementById('g-mcu').value.trim(), document.getElementById('g-cat').value.trim()].filter(Boolean),
+    tags: [document.getElementById('g-mcu').value.trim()].filter(Boolean),
     patchConfig: null,
     files
   };
+  document.getElementById('gen-pre').textContent = JSON.stringify(obj, null, 2);
 }
 
-function updateJsonGen() {
-  document.getElementById('gen-preview').textContent = JSON.stringify(buildGenObj(), null, 2);
+function downloadGen() {
+  const blob = new Blob([document.getElementById('gen-pre').textContent + '\n'], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'info.json'; a.click(); URL.revokeObjectURL(a.href);
 }
 
-function downloadGenJson() {
-  const txt = JSON.stringify(buildGenObj(), null, 2) + '\n';
-  const blob = new Blob([txt], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'info.json';
-  a.click();
-  URL.revokeObjectURL(a.href);
-}
-function copyGenJson() { copyText(JSON.stringify(buildGenObj(), null, 2) + '\n', 'info.json'); }
-
-document.addEventListener('keydown', (e) => {
-  if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
-    e.preventDefault();
-    document.getElementById('search-input').focus();
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && !['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)) {
+    e.preventDefault(); document.getElementById('search-input').focus();
   }
-  if (e.key === 'Escape') { closeModal('modal-gen'); closeModal('modal-guide'); }
+  if (e.key === 'Escape') { closeModal('modal-new'); closeModal('modal-help'); }
 });
 
-loadCatalog();
+init();
 </script>
 </body>
 </html>
