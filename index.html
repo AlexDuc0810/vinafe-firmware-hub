@@ -364,18 +364,85 @@
   .slider-item label {
     display: flex;
     justify-content: space-between;
-    align-items: baseline;
+    align-items: center;
     gap: 10px;
-    font-size: 0.86rem;
+    font-size: 0.85rem;
     color: #e2e8f0;
     margin-bottom: 8px;
   }
-  .slider-item .val {
+  .num-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .num-input {
+    width: 68px;
+    height: 30px;
+    padding: 0 7px;
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--accent);
     font-family: Consolas, monospace;
     font-weight: 700;
+    font-size: 0.86rem;
+    text-align: right;
+    outline: none;
+  }
+  .num-input:focus { border-color: var(--accent); background: #0f1a30; }
+  .num-unit {
+    font-family: Consolas, monospace;
+    font-size: 0.8rem;
+    color: var(--text-soft);
+    min-width: 22px;
+  }
+  .behavior-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 15px 18px;
+    margin-bottom: 18px;
+  }
+  .behavior-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .behavior-head .btitle {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
     color: var(--accent);
-    white-space: nowrap;
-    flex-shrink: 0;
+  }
+  .behavior-text {
+    font-size: 0.88rem;
+    color: #e2e8f0;
+    white-space: pre-line;
+    line-height: 1.6;
+  }
+  .behavior-empty {
+    font-size: 0.85rem;
+    color: var(--text-soft);
+    font-style: italic;
+  }
+  .behavior-editor textarea {
+    width: 100%;
+    min-height: 92px;
+    padding: 10px 12px;
+    background: var(--input-bg);
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    resize: vertical;
+    outline: none;
+    margin-bottom: 10px;
   }
   .slider-item input[type="range"] {
     width: 100%;
@@ -630,6 +697,10 @@
     <div class="fgroup"><label>Ghi chú Fuse</label><input id="g-fnote" value="Mặc định nhà máy — chip mới không cần sửa Fuse" oninput="updateGen()"></div>
     <div class="fgroup"><label>Sơ đồ chân nạp</label><input id="g-isp" value="1:RST | 2:SCK | 3:MISO | 4:MOSI | 5:VCC | 6:GND" oninput="updateGen()"></div>
     <div class="fgroup">
+      <label>Cách hoạt động của code (nguyên lý điều khiển)</label>
+      <textarea id="g-behavior" placeholder="VD: 1. Khi có tín hiệu IN -> van mở T giây...&#10;2. Khi mất tín hiệu IN -> van xả 3xT..." oninput="updateGen()"></textarea>
+    </div>
+    <div class="fgroup">
       <label>Danh sách file nạp (mỗi dòng: <code>ten_file.hex | Tên hiển thị | Mô tả</code>)</label>
       <textarea id="g-files" placeholder="firmware_v1.hex | Bản chuẩn v1.0 | Chế độ mặc định" oninput="updateGen()"></textarea>
     </div>
@@ -667,6 +738,7 @@
       <div class="fgroup"><label>Mã gọi khác / từ khóa (cách dấu phẩy)</label><input id="e-aliases" oninput="updateEditPreview()"></div>
       <div class="fgroup"><label>Nhóm sản phẩm</label><input id="e-cat" oninput="updateEditPreview()"></div>
     </div>
+    <div class="fgroup"><label>Cách hoạt động của code (nguyên lý điều khiển)</label><textarea id="e-behavior" oninput="updateEditPreview()"></textarea></div>
     <div class="code-preview" id="edit-pre"></div>
     <div style="display:flex; gap:10px; flex-wrap:wrap;">
       <button class="btn btn-green" onclick="saveEditToGitHub()" id="btn-edit-gh" style="display:none;">☁ Lưu vĩnh viễn lên GitHub</button>
@@ -778,6 +850,7 @@ let activeTab = 'custom'; // 'custom' | 'files' | 'guide'
 let selectMode = false;
 const selectedFolders = new Set();
 let pendingDeleteFolders = [];
+let editingBehavior = false;
 const customState = {};
 const baseCache = {};
 
@@ -817,6 +890,7 @@ function applyOverrides(projects) {
       if (o.name) p.name = o.name;
       if (o.version) p.version = o.version;
       if (o.category !== undefined) p.category = o.category;
+      if (o.behavior !== undefined) p.behavior = o.behavior;
       if (Array.isArray(o.aliases)) p.aliases = o.aliases;
     }
   });
@@ -952,6 +1026,7 @@ function renderSidebar() {
 
 function selectProject(idx) {
   activeIdx = idx;
+  editingBehavior = false;
   const p = CATALOG.projects[idx];
   const hasPatch = p.patchConfig && p.patchConfig.params && p.patchConfig.params.length > 0;
   if (activeTab === 'custom' && !hasPatch) activeTab = 'files';
@@ -964,11 +1039,15 @@ function setTab(t) {
 }
 
 /* ===== DETAIL VIEW ===== */
-function formatVal(pr, raw) {
-  if (pr.key === 'max_on_sec' && Number(raw) === 0) return 'Tắt';
+function paramDisplayNum(pr, raw) {
   const sc = pr.scale !== undefined ? pr.scale : 1;
   const dec = pr.decimals !== undefined ? pr.decimals : (sc < 1 ? 1 : 0);
-  return (Number(raw) * sc).toFixed(dec) + (pr.unit ? ' ' + pr.unit : '');
+  return (Number(raw) * sc).toFixed(dec);
+}
+
+function formatVal(pr, raw) {
+  if (pr.key === 'max_on_sec' && Number(raw) === 0) return 'Tắt';
+  return paramDisplayNum(pr, raw) + (pr.unit ? ' ' + pr.unit : '');
 }
 
 function buildSummary(proj, st) {
@@ -1012,9 +1091,24 @@ function renderDetail() {
         }
       }
       const cur = st[pr.key];
+      const sc = pr.scale !== undefined ? pr.scale : 1;
+      const dec = pr.decimals !== undefined ? pr.decimals : (sc < 1 ? 1 : 0);
+      const dispMin = (pr.min * sc).toFixed(dec);
+      const dispMax = (pr.max * sc).toFixed(dec);
+      const dispStep = ((pr.step || 1) * sc).toFixed(dec);
+      const dispVal = paramDisplayNum(pr, cur);
       return `
         <div class="slider-item">
-          <label><span>${esc(pr.label)}</span><span class="val" id="val-${esc(pr.key)}">${esc(formatVal(pr, cur))}</span></label>
+          <label>
+            <span>${esc(pr.label)}</span>
+            <span class="num-wrap">
+              <input type="number" class="num-input" id="num-${esc(pr.key)}"
+                     min="${dispMin}" max="${dispMax}" step="${dispStep}" value="${dispVal}"
+                     oninput="onNumberInput('${esc(pr.key)}', this.value)"
+                     onchange="onNumberCommit('${esc(pr.key)}', this.value)">
+              <span class="num-unit">${esc(pr.unit || '')}</span>
+            </span>
+          </label>
           <input type="range" id="rng-${esc(pr.key)}" min="${pr.min}" max="${pr.max}" step="${pr.step || 1}" value="${cur}"
                  oninput="onSliderMove('${esc(pr.key)}', this.value)">
         </div>`;
@@ -1082,6 +1176,29 @@ function renderDetail() {
     bodyHtml = fuseHtml + ispHtml + notesHtml;
   }
 
+  const behaviorSection = editingBehavior ? `
+    <div class="behavior-box behavior-editor">
+      <div class="behavior-head">
+        <span class="btitle">📋 Sửa cách hoạt động của code</span>
+      </div>
+      <textarea id="inline-behavior-input" placeholder="Nhập mô tả chi tiết nguyên lý hoạt động của code này...">${esc(p.behavior || '')}</textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        ${hasGhToken() ? `<button class="btn btn-green btn-sm" onclick="saveInlineBehaviorGitHub()">☁ Lưu lên GitHub</button>` : ''}
+        <button class="btn btn-primary btn-sm" onclick="saveInlineBehaviorLocal()">💾 Lưu tạm (máy này)</button>
+        <button class="btn btn-ghost btn-sm" onclick="cancelInlineBehavior()">Hủy</button>
+      </div>
+      <div class="status-line" id="behavior-status"></div>
+    </div>` : `
+    <div class="behavior-box">
+      <div class="behavior-head">
+        <span class="btitle">📋 Cách hoạt động của code</span>
+        <button class="btn btn-ghost btn-xs" onclick="startInlineBehavior()">✏ Sửa mô tả</button>
+      </div>
+      ${p.behavior
+        ? `<div class="behavior-text">${esc(p.behavior)}</div>`
+        : `<div class="behavior-empty">Chưa có mô tả nguyên lý hoạt động. Bấm "✏ Sửa mô tả" để ghi chú cách mạch hoạt động.</div>`}
+    </div>`;
+
   document.getElementById('detail-view').innerHTML = `
     <div class="detail-header">
       <div>
@@ -1101,6 +1218,8 @@ function renderDetail() {
       </div>
     </div>
 
+    ${behaviorSection}
+
     <div class="tabs">
       ${hasPatch ? `<button class="tab ${activeTab==='custom'?'active':''}" onclick="setTab('custom')">🎛 Chỉnh thông số &amp; Tải nạp</button>` : ''}
       <button class="tab ${activeTab==='files'?'active':''}" onclick="setTab('files')">📦 File nạp sẵn (${(p.files||[]).length})</button>
@@ -1116,26 +1235,121 @@ function onModeChange(key, val) {
   renderDetail();
 }
 
-function onSliderMove(key, val) {
+function syncParamControls(skipNumKey = null) {
   const p = CATALOG.projects[activeIdx];
   const st = customState[activeIdx];
-  st[key] = Number(val);
-  if (key === 't_min_ds' && st.t_max_ds !== undefined && st.t_max_ds < st.t_min_ds) {
-    st.t_max_ds = st.t_min_ds;
-    const rMax = document.getElementById('rng-t_max_ds');
-    if (rMax) rMax.value = st.t_max_ds;
-  }
-  if (key === 't_max_ds' && st.t_min_ds !== undefined && st.t_max_ds < st.t_min_ds) {
-    st.t_min_ds = st.t_max_ds;
-    const rMin = document.getElementById('rng-t_min_ds');
-    if (rMin) rMin.value = st.t_min_ds;
-  }
   for (const pr of p.patchConfig.params) {
-    const vEl = document.getElementById('val-' + pr.key);
-    if (vEl) vEl.textContent = formatVal(pr, st[pr.key]);
+    const rEl = document.getElementById('rng-' + pr.key);
+    if (rEl) rEl.value = st[pr.key];
+    if (pr.key !== skipNumKey) {
+      const nEl = document.getElementById('num-' + pr.key);
+      if (nEl) nEl.value = paramDisplayNum(pr, st[pr.key]);
+    }
   }
   const sumEl = document.getElementById('live-summary');
   if (sumEl) sumEl.textContent = buildSummary(p, st);
+}
+
+function onSliderMove(key, val) {
+  const st = customState[activeIdx];
+  st[key] = Number(val);
+  if (key === 't_min_ds' && st.t_max_ds !== undefined && st.t_max_ds < st.t_min_ds) st.t_max_ds = st.t_min_ds;
+  if (key === 't_max_ds' && st.t_min_ds !== undefined && st.t_max_ds < st.t_min_ds) st.t_min_ds = st.t_max_ds;
+  syncParamControls(null);
+}
+
+function onNumberInput(key, typed) {
+  const p = CATALOG.projects[activeIdx];
+  const pr = p.patchConfig.params.find(x => x.key === key);
+  if (!pr) return;
+  const num = parseFloat(typed);
+  if (Number.isNaN(num)) return;
+  const sc = pr.scale !== undefined ? pr.scale : 1;
+  let raw = Math.round(num / sc);
+  if (raw < pr.min) raw = pr.min;
+  if (raw > pr.max) raw = pr.max;
+  const st = customState[activeIdx];
+  st[key] = raw;
+  if (key === 't_min_ds' && st.t_max_ds !== undefined && st.t_max_ds < st.t_min_ds) st.t_max_ds = st.t_min_ds;
+  if (key === 't_max_ds' && st.t_min_ds !== undefined && st.t_max_ds < st.t_min_ds) st.t_min_ds = st.t_max_ds;
+  syncParamControls(key);
+}
+
+function onNumberCommit(key, typed) {
+  const p = CATALOG.projects[activeIdx];
+  const pr = p.patchConfig.params.find(x => x.key === key);
+  if (!pr) return;
+  const num = parseFloat(typed);
+  const st = customState[activeIdx];
+  if (!Number.isNaN(num)) {
+    const sc = pr.scale !== undefined ? pr.scale : 1;
+    let raw = Math.round(num / sc);
+    raw = Math.max(pr.min, Math.min(pr.max, raw));
+    st[key] = raw;
+    if (key === 't_min_ds' && st.t_max_ds !== undefined && st.t_max_ds < st.t_min_ds) st.t_max_ds = st.t_min_ds;
+    if (key === 't_max_ds' && st.t_min_ds !== undefined && st.t_max_ds < st.t_min_ds) st.t_min_ds = st.t_max_ds;
+  }
+  syncParamControls(null);
+}
+
+/* ===== INLINE BEHAVIOR DESCRIPTION EDIT ===== */
+function startInlineBehavior() {
+  editingBehavior = true;
+  renderDetail();
+  const ta = document.getElementById('inline-behavior-input');
+  if (ta) ta.focus();
+}
+
+function cancelInlineBehavior() {
+  editingBehavior = false;
+  renderDetail();
+}
+
+function saveInlineBehaviorLocal() {
+  const p = CATALOG.projects[activeIdx];
+  const val = document.getElementById('inline-behavior-input').value.trim();
+  const ov = getOverrides();
+  ov[p.folder] = { ...(ov[p.folder] || {}), behavior: val };
+  localStorage.setItem(LOCAL_OVERRIDES_KEY, JSON.stringify(ov));
+  p.behavior = val;
+  editingBehavior = false;
+  renderDetail();
+  showToast('Đã lưu mô tả hoạt động!');
+}
+
+async function saveInlineBehaviorGitHub() {
+  const p = CATALOG.projects[activeIdx];
+  const val = document.getElementById('inline-behavior-input').value.trim();
+  setBoxStatus('behavior-status', '⏳ Đang lưu mô tả hoạt động lên GitHub...');
+  try {
+    const fullObj = {
+      code: p.code, aliases: p.aliases || [], name: p.name, category: p.category || '',
+      mcu: p.mcu, package: p.package || '', clock: p.clock || '', programmer: p.programmer || '',
+      version: p.version || 'v1.0', updatedAt: new Date().toISOString().slice(0, 10),
+      fuses: p.fuses || null, ispPinout: p.ispPinout || '', behavior: val,
+      notes: p.notes || [], tags: p.tags || [], toolUrl: p.toolUrl || '', toolLabel: p.toolLabel || '',
+      patchConfig: p.patchConfig || null,
+      files: (p.files || []).map(f => ({ filename: f.filename, label: f.label, description: f.description || '' }))
+    };
+    const filePath = `/contents/firmware/${encodeURIComponent(p.folder)}/info.json`;
+    const cur = await ghFetch(filePath);
+    await ghFetch(filePath, {
+      method: 'PUT',
+      body: JSON.stringify({
+        message: `Update behavior note: ${p.code}`,
+        content: toBase64Utf8(JSON.stringify(fullObj, null, 2) + '\n'),
+        sha: cur.sha
+      })
+    });
+    const ov = getOverrides();
+    if (ov[p.folder]) { delete ov[p.folder].behavior; localStorage.setItem(LOCAL_OVERRIDES_KEY, JSON.stringify(ov)); }
+    p.behavior = val;
+    editingBehavior = false;
+    renderDetail();
+    showToast('Đã lưu mô tả lên GitHub!');
+  } catch (e) {
+    setBoxStatus('behavior-status', '❌ Lỗi lưu GitHub: ' + e.message);
+  }
 }
 
 function resetParams() {
@@ -1331,6 +1545,7 @@ function updateGen() {
       note: document.getElementById('g-fnote').value.trim()
     },
     ispPinout: document.getElementById('g-isp').value.trim(),
+    behavior: document.getElementById('g-behavior').value.trim(),
     notes,
     tags: [document.getElementById('g-mcu').value.trim()].filter(Boolean),
     patchConfig: null,
@@ -1353,6 +1568,7 @@ function openEditModal() {
   document.getElementById('e-name').value = p.name || '';
   document.getElementById('e-aliases').value = (p.aliases || []).join(', ');
   document.getElementById('e-cat').value = p.category || '';
+  document.getElementById('e-behavior').value = p.behavior || '';
   const st = document.getElementById('edit-status');
   if (st) { st.classList.remove('show'); st.textContent = ''; }
   updateGhBadge();
@@ -1375,6 +1591,7 @@ function buildEditedInfoJson() {
     updatedAt: new Date().toISOString().slice(0, 10),
     fuses: p.fuses || null,
     ispPinout: p.ispPinout || '',
+    behavior: document.getElementById('e-behavior').value.trim(),
     notes: p.notes || [],
     tags: p.tags || [],
     toolUrl: p.toolUrl || '',
@@ -1393,9 +1610,9 @@ function saveEditLocal() {
   const p = CATALOG.projects[activeIdx];
   const edited = buildEditedInfoJson();
   const ov = getOverrides();
-  ov[p.folder] = { code: edited.code, name: edited.name, version: edited.version, category: edited.category, aliases: edited.aliases };
+  ov[p.folder] = { code: edited.code, name: edited.name, version: edited.version, category: edited.category, aliases: edited.aliases, behavior: edited.behavior };
   localStorage.setItem(LOCAL_OVERRIDES_KEY, JSON.stringify(ov));
-  p.code = edited.code; p.name = edited.name; p.version = edited.version; p.category = edited.category; p.aliases = edited.aliases;
+  p.code = edited.code; p.name = edited.name; p.version = edited.version; p.category = edited.category; p.aliases = edited.aliases; p.behavior = edited.behavior;
   renderSidebar();
   closeModal('modal-edit');
   showToast('Đã cập nhật tên/mã hàng!');
@@ -1633,7 +1850,7 @@ async function saveEditToGitHub() {
     });
     // Clear any local override and update live UI
     const ov = getOverrides(); delete ov[p.folder]; localStorage.setItem(LOCAL_OVERRIDES_KEY, JSON.stringify(ov));
-    p.code = edited.code; p.name = edited.name; p.version = edited.version; p.category = edited.category; p.aliases = edited.aliases;
+    p.code = edited.code; p.name = edited.name; p.version = edited.version; p.category = edited.category; p.aliases = edited.aliases; p.behavior = edited.behavior;
     renderSidebar();
     setBoxStatus('edit-status', '✅ Đã lưu vĩnh viễn lên GitHub! Cloudflare đang tự build lại (~20s).');
     showToast('Đã lưu lên GitHub!');

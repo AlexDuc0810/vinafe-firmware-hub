@@ -1,9 +1,7 @@
 {
   "code": "BTN-ATTINY13-V21",
-  "aliases": [
-    "M-500-003 Bon Tieu Nam"
-  ],
-  "name": "M-500-003 MẠCH BỒN TIỂU NAM DELAY 3-15 GIÂY",
+  "aliases": ["HP250418-01569-GBF", "01569", "BON-TIEU-NAM"],
+  "name": "Mạch Xả Bồn Tiểu Nam — Cách A (GBF ver 2_1)",
   "category": "Thiết bị vệ sinh",
   "mcu": "ATtiny13A",
   "package": "SOIC-8",
@@ -18,19 +16,14 @@
     "note": "Đúng Fuse mặc định nhà máy ATtiny13A — chip mới KHÔNG cần tích Program Fuse!"
   },
   "ispPinout": "1:RST(PB5) | 2:SCK(PB2) | 3:MISO(PB1) | 4:MOSI(PB0) | 5:VCC(+5V) | 6:GND",
+  "behavior": "1. Khi có tín hiệu kích chân IN (giữ đủ thời gian lọc người đi ngang): Relay ĐÓNG (mở van xả tráng lần 1) trong thời gian T (chỉnh bằng biến trở 20K).\n2. Hết thời gian T: Relay MỞ ra (ngắt nước), giữ trạng thái mở trong lúc người vẫn đứng.\n3. Khi người rời đi (mất tín hiệu IN đủ thời gian lọc): Relay ĐÓNG (mở van xả sạch lần 2) với thời gian = 3×T (có thể chỉnh hệ số), hết thời gian Relay MỞ về trạng thái chờ.",
   "notes": [
     "Đứng vào (lọc 0.5s) → Đóng relay xả tráng T (chỉnh bằng biến trở 20K) → Nhả relay chờ rời đi → Mất tín hiệu (0.5s) → Đóng relay xả sạch 3×T.",
     "Rút jumper PB2 khi nạp ISP và để trống PB2 khi chạy bình thường (code tự điều khiển trở R5 = 10K).",
     "Jumper NPN (trái): cảm biến kích mức thấp 0V. Jumper PNP (phải): cảm biến kích mức cao +5V/+12V.",
     "Jumper 12V / 5V: chọn điện áp cấp ra chân V+ trên domino cảm biến."
   ],
-  "tags": [
-    "ATtiny13A",
-    "Bồn tiểu nam",
-    "Relay 5V",
-    "NPN/PNP",
-    "VINA FE"
-  ],
+  "tags": ["ATtiny13A", "Bồn tiểu nam", "Relay 5V", "NPN/PNP", "VINA FE"],
   "toolUrl": "tools/attiny13-gbf.html",
   "toolLabel": "🧪 Mô phỏng",
   "patchConfig": {

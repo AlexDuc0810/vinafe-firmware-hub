@@ -127,6 +127,7 @@ function build() {
       updatedAt: info.updatedAt || '',
       fuses: info.fuses || null,
       ispPinout: info.ispPinout || '',
+      behavior: info.behavior || '',
       notes: Array.isArray(info.notes) ? info.notes : [],
       tags: Array.isArray(info.tags) ? info.tags : [],
       toolUrl: info.toolUrl || '',

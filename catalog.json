@@ -1,5 +1,5 @@
 {
-    "generatedAt":  "2026-12-29T07:50:16Z",
+    "generatedAt":  "2026-12-29T08:17:35Z",
     "projectCount":  2,
     "fileCount":  2,
     "projects":  [
@@ -26,6 +26,7 @@
                                        "note":  "Đúng Fuse mặc định nhà máy ATtiny13A — chip mới KHÔNG cần tích Program Fuse!"
                                    },
                          "ispPinout":  "1:RST(PB5) | 2:SCK(PB2) | 3:MISO(PB1) | 4:MOSI(PB0) | 5:VCC(+5V) | 6:GND",
+                         "behavior":  "1. Khi có tín hiệu kích chân IN (giữ đủ thời gian lọc người đi ngang): Relay ĐÓNG (mở van xả tráng lần 1) trong thời gian T (chỉnh bằng biến trở 20K).\n2. Hết thời gian T: Relay MỞ ra (ngắt nước), giữ trạng thái mở trong lúc người vẫn đứng.\n3. Khi người rời đi (mất tín hiệu IN đủ thời gian lọc): Relay ĐÓNG (mở van xả sạch lần 2) với thời gian = 3×T (có thể chỉnh hệ số), hết thời gian Relay MỞ về trạng thái chờ.",
                          "notes":  [
                                        "Đứng vào (lọc 0.5s) → Đóng relay xả tráng T (chỉnh bằng biến trở 20K) → Nhả relay chờ rời đi → Mất tín hiệu (0.5s) → Đóng relay xả sạch 3×T.",
                                        "Rút jumper PB2 khi nạp ISP và để trống PB2 khi chạy bình thường (code tự điều khiển trở R5 = 10K).",
@@ -153,6 +154,7 @@
                                        "note":  "Đúng Fuse mặc định nhà máy ATtiny13A — chip mới KHÔNG cần tích Program Fuse!"
                                    },
                          "ispPinout":  "1:RST(PB5) | 2:SCK(PB2) | 3:MISO(PB1) | 4:MOSI(PB0) | 5:VCC(+5V) | 6:GND",
+                         "behavior":  "1. Khi có tín hiệu kích chân IN (ổn định qua thời gian lọc chống nhiễu): Relay ĐÓNG ngay lập tức (mở van xả nước).\n2. Khi mất tín hiệu chân IN: Relay MỞ ngay (ngắt van).\n3. Nếu cài thời gian chống kẹt \u003e 0s: cảm biến bị che quá thời gian này sẽ tự ngắt van cho đến khi hết che.",
                          "notes":  [
                                        "Có tín hiệu cảm biến IN → Đóng relay ngay; mất tín hiệu IN → Nhả relay ngay (lọc chống nhiễu mặc định 50ms).",
                                        "Rút jumper PB2 khi nạp ISP và để trống PB2 khi chạy bình thường (code tự điều khiển trở R5 = 10K).",

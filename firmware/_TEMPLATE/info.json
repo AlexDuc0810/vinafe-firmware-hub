@@ -16,6 +16,7 @@
     "note": "Ghi chú Fuse (để trống nếu dùng STM8/STM32/8051/ESP32)"
   },
   "ispPinout": "1:RST | 2:SCK | 3:MISO | 4:MOSI | 5:VCC | 6:GND",
+  "behavior": "1. Khi có tín hiệu IN: mô tả trạng thái ngõ ra...\n2. Khi mất tín hiệu IN: mô tả trạng thái tiếp theo...",
   "notes": [
     "Lưu ý kỹ thuật 1",
     "Lưu ý kỹ thuật 2"
