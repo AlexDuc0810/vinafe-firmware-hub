@@ -109,8 +109,15 @@
   .btn-green:hover { background: #15803d; }
   .btn-ghost { background: transparent; color: var(--text-soft); border-color: var(--border); }
   .btn-ghost:hover { color: #fff; border-color: #475569; }
+  .btn-red { background: #dc2626; color: #fff; }
+  .btn-red:hover { background: #b91c1c; }
+  .btn-danger-ghost { background: transparent; color: #f87171; border-color: rgba(248, 113, 113, 0.35); }
+  .btn-danger-ghost:hover { background: rgba(220, 38, 38, 0.14); border-color: #f87171; color: #fecaca; }
   .btn-lg { height: 44px; padding: 0 20px; font-size: 0.94rem; }
   .btn-sm { height: 32px; padding: 0 12px; font-size: 0.8rem; border-radius: 7px; }
+  .btn-xs { height: 26px; padding: 0 9px; font-size: 0.75rem; border-radius: 6px; }
+  .gh-dot { width: 8px; height: 8px; border-radius: 50%; background: #64748b; display: inline-block; }
+  .gh-dot.ok { background: var(--green); box-shadow: 0 0 8px var(--green); }
 
   /* ===== WORKBENCH 2-COLUMN LAYOUT ===== */
   .workspace {
@@ -159,7 +166,34 @@
     color: var(--text-soft);
     display: flex;
     justify-content: space-between;
+    align-items: center;
+    gap: 8px;
   }
+  .bulk-bar {
+    display: none;
+    background: rgba(220, 38, 38, 0.1);
+    border: 1px solid rgba(248, 113, 113, 0.35);
+    border-radius: 9px;
+    padding: 8px 10px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .bulk-bar.show { display: flex; }
+  .sku-row {
+    display: flex;
+    align-items: stretch;
+    gap: 6px;
+  }
+  .sku-chk {
+    display: none;
+    align-items: center;
+    padding-left: 4px;
+    cursor: pointer;
+  }
+  .sku-chk.show { display: flex; }
+  .sku-chk input { width: 16px; height: 16px; accent-color: #ef4444; cursor: pointer; }
   .sku-list {
     display: flex;
     flex-direction: column;
@@ -330,7 +364,9 @@
   .slider-item label {
     display: flex;
     justify-content: space-between;
-    font-size: 0.88rem;
+    align-items: baseline;
+    gap: 10px;
+    font-size: 0.86rem;
     color: #e2e8f0;
     margin-bottom: 8px;
   }
@@ -338,6 +374,8 @@
     font-family: Consolas, monospace;
     font-weight: 700;
     color: var(--accent);
+    white-space: nowrap;
+    flex-shrink: 0;
   }
   .slider-item input[type="range"] {
     width: 100%;
@@ -520,7 +558,10 @@
   </div>
   <div class="top-actions">
     <button class="btn btn-primary" onclick="openModal('modal-new')">＋ Thêm mã hàng</button>
-    <button class="btn btn-ghost" title="Hướng dẫn lưu lên GitHub" onclick="openModal('modal-help')">?</button>
+    <button class="btn btn-ghost" id="btn-gh-auth" title="Kết nối GitHub để Thêm/Sửa/Xóa trực tiếp" onclick="openModal('modal-gh')">
+      <span class="gh-dot" id="gh-dot"></span> GitHub
+    </button>
+    <button class="btn btn-ghost" title="Hướng dẫn" onclick="openModal('modal-help')">?</button>
   </div>
 </header>
 
@@ -533,9 +574,21 @@
     </div>
     <div class="list-meta">
       <span id="count-label">Đang tải...</span>
-      <span id="updated-label"></span>
+      <button class="btn btn-ghost btn-xs" id="btn-bulk-toggle" onclick="toggleSelectMode()">☑ Chọn xóa</button>
+    </div>
+    <div class="bulk-bar" id="bulk-bar">
+      <label style="display:flex;align-items:center;gap:6px;font-size:0.8rem;cursor:pointer;color:#fecaca;">
+        <input type="checkbox" id="chk-all" onchange="toggleSelectAll(this.checked)" style="width:15px;height:15px;accent-color:#ef4444;"> Tất cả
+      </label>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-red btn-xs" id="btn-bulk-del" onclick="promptDeleteSelected()" disabled>🗑 Xóa (0)</button>
+        <button class="btn btn-ghost btn-xs" onclick="toggleSelectMode(false)">Xong</button>
+      </div>
     </div>
     <div class="sku-list" id="sku-list"></div>
+    <div id="hidden-restore" style="display:none;margin-top:auto;padding-top:8px;border-top:1px solid var(--border);text-align:center;">
+      <button class="btn btn-ghost btn-xs" style="width:100%;" onclick="restoreAllHidden()" id="btn-restore-hidden">♻ Hiện lại mục đã ẩn</button>
+    </div>
   </aside>
 
   <!-- CỘT PHẢI: CHI TIẾT & CHỈNH THÔNG SỐ MÃ HÀNG -->
@@ -586,9 +639,15 @@
     </div>
     <div class="code-preview" id="gen-pre"></div>
     <div style="display:flex; gap:10px; flex-wrap:wrap;">
-      <button class="btn btn-green" onclick="downloadGen()">⬇ Tải info.json</button>
+      <button class="btn btn-green" onclick="pushNewProjectToGitHub()" id="btn-new-gh" style="display:none;">☁ Tạo thẳng lên GitHub</button>
+      <button class="btn btn-primary" onclick="downloadGen()">⬇ Tải info.json</button>
       <button class="btn btn-ghost" onclick="copyText(document.getElementById('gen-pre').textContent,'info.json')">📋 Copy JSON</button>
     </div>
+    <div class="fgroup" style="margin-top:12px;">
+      <label>Chọn sẵn file nạp (.hex / .bin / .c) để đẩy thẳng lên GitHub cùng lúc (tùy chọn khi đã kết nối GitHub)</label>
+      <input type="file" id="g-upload-files" multiple accept=".hex,.bin,.eep,.c,.h,.ino,.zip">
+    </div>
+    <div class="status-line" id="new-status"></div>
   </div>
 </div>
 
@@ -610,11 +669,61 @@
     </div>
     <div class="code-preview" id="edit-pre"></div>
     <div style="display:flex; gap:10px; flex-wrap:wrap;">
-      <button class="btn btn-green" onclick="saveEditLocal()">💾 Lưu ngay (xem trực tiếp)</button>
-      <button class="btn btn-primary" onclick="copyAndOpenGitHubEdit()">📋 Copy JSON &amp; Mở GitHub để lưu vĩnh viễn</button>
+      <button class="btn btn-green" onclick="saveEditToGitHub()" id="btn-edit-gh" style="display:none;">☁ Lưu vĩnh viễn lên GitHub</button>
+      <button class="btn btn-primary" onclick="saveEditLocal()">💾 Lưu ngay (trên máy này)</button>
+      <button class="btn btn-ghost" onclick="copyAndOpenGitHubEdit()">📋 Copy &amp; Mở GitHub</button>
       <button class="btn btn-ghost" onclick="downloadEditJson()">⬇ Tải info.json</button>
-      <button class="btn btn-ghost" onclick="resetEditLocal()">↺ Bỏ sửa tạm</button>
+      <button class="btn btn-ghost" onclick="resetEditLocal()">↺ Khôi phục</button>
     </div>
+    <div class="status-line" id="edit-status"></div>
+  </div>
+</div>
+
+<!-- MODAL: XÁC NHẬN XÓA (1 HOẶC NHIỀU MỤC) -->
+<div class="modal-bg" id="modal-del" onclick="if(event.target===this) closeModal('modal-del')">
+  <div class="modal" style="max-width:560px;">
+    <div class="modal-top">
+      <h2 style="color:#f87171;">🗑 Xóa Mã Hàng Không Còn Sử Dụng</h2>
+      <button class="modal-close" onclick="closeModal('modal-del')">&times;</button>
+    </div>
+    <p style="font-size:0.9rem;color:#cbd5e1;margin-bottom:10px;" id="del-desc"></p>
+    <div class="code-preview" id="del-list" style="color:#fecaca;max-height:140px;"></div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <button class="btn btn-red" id="btn-del-gh" onclick="confirmDeleteGitHub()" style="display:none;">🗑 Xóa vĩnh viễn trên GitHub</button>
+      <button class="btn btn-ghost" onclick="confirmDeleteLocal()">👁 Ẩn khỏi danh sách máy này</button>
+      <button class="btn btn-primary" id="btn-del-connect" onclick="closeModal('modal-del');openModal('modal-gh');" style="display:none;">🔑 Kết nối GitHub để xóa vĩnh viễn</button>
+      <button class="btn btn-ghost" onclick="closeModal('modal-del')">Hủy</button>
+    </div>
+    <div class="status-line" id="del-status"></div>
+  </div>
+</div>
+
+<!-- MODAL: KẾT NỐI GITHUB TOKEN (ADMIN) -->
+<div class="modal-bg" id="modal-gh" onclick="if(event.target===this) closeModal('modal-gh')">
+  <div class="modal" style="max-width:580px;">
+    <div class="modal-top">
+      <h2>🔑 Kết Nối GitHub (Thêm / Sửa / Xóa 1-Click)</h2>
+      <button class="modal-close" onclick="closeModal('modal-gh')">&times;</button>
+    </div>
+    <p style="font-size:0.86rem;color:#cbd5e1;margin-bottom:12px;">
+      Nhập <b>GitHub Personal Access Token</b> (chỉ lưu trên trình duyệt máy bạn) để bật tính năng <b>Xóa vĩnh viễn 1 hoặc nhiều mã hàng</b>, <b>Sửa tên/mã</b> và <b>Thêm mã hàng mới</b> trực tiếp ngay trên trang web này (Cloudflare tự cập nhật sau ~20s).
+    </p>
+    <div class="fgroup">
+      <label>Repository GitHub</label>
+      <input id="gh-repo" value="AlexDuc0810/vinafe-firmware-hub">
+    </div>
+    <div class="fgroup">
+      <label>GitHub Token (Fine-grained token có quyền <code>Contents: Read and write</code>)</label>
+      <input id="gh-token" type="password" placeholder="github_pat_... hoặc ghp_...">
+    </div>
+    <div style="font-size:0.8rem;color:var(--text-soft);margin-bottom:14px;">
+      Tạo token nhanh (30 giây): vào <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" style="color:var(--accent);">GitHub → Fine-grained tokens</a> → chọn <b>Only select repositories</b> (`vinafe-firmware-hub`) → mục <b>Repository permissions → Contents → Read and write</b> → <b>Generate token</b> → copy dán vào ô trên.
+    </div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <button class="btn btn-green" onclick="saveGitHubConfig()">💾 Lưu &amp; Kiểm tra kết nối</button>
+      <button class="btn btn-danger-ghost" onclick="clearGitHubConfig()">Ngắt kết nối</button>
+    </div>
+    <div class="status-line" id="gh-status"></div>
   </div>
 </div>
 
@@ -659,14 +768,42 @@ const MCU_PRESETS = {
   'PIC16F887':   { clock:'8 MHz nội',                prog:'PICkit3 / PICkit2',               flow:'',     fhigh:'',     fnote:'Config bits nằm sẵn trong file .hex', isp:'1:MCLR | 2:VDD | 3:GND | 4:PGD | 5:PGC' }
 };
 
-const GITHUB_REPO = 'AlexDuc0810/vinafe-firmware-hub';
 const LOCAL_OVERRIDES_KEY = 'vinafe_sku_overrides_v1';
+const LOCAL_HIDDEN_KEY = 'vinafe_sku_hidden_v1';
+const LOCAL_GH_KEY = 'vinafe_gh_auth_v1';
 let CATALOG = { projects: [], projectCount: 0, fileCount: 0, generatedAt: '' };
 let selectedMcu = 'ALL';
 let activeIdx = 0;
 let activeTab = 'custom'; // 'custom' | 'files' | 'guide'
+let selectMode = false;
+const selectedFolders = new Set();
+let pendingDeleteFolders = [];
 const customState = {};
 const baseCache = {};
+
+function getGhConfig() {
+  try {
+    const c = JSON.parse(localStorage.getItem(LOCAL_GH_KEY) || '{}');
+    return { repo: c.repo || 'AlexDuc0810/vinafe-firmware-hub', token: c.token || '' };
+  } catch (_) { return { repo: 'AlexDuc0810/vinafe-firmware-hub', token: '' }; }
+}
+function hasGhToken() { return !!getGhConfig().token; }
+function updateGhBadge() {
+  const ok = hasGhToken();
+  const dot = document.getElementById('gh-dot');
+  if (dot) dot.className = 'gh-dot' + (ok ? ' ok' : '');
+  const bNew = document.getElementById('btn-new-gh');
+  if (bNew) bNew.style.display = ok ? 'inline-flex' : 'none';
+  const bEdit = document.getElementById('btn-edit-gh');
+  if (bEdit) bEdit.style.display = ok ? 'inline-flex' : 'none';
+}
+
+function getHiddenSet() {
+  try { return new Set(JSON.parse(localStorage.getItem(LOCAL_HIDDEN_KEY) || '[]')); } catch (_) { return new Set(); }
+}
+function saveHiddenSet(set) {
+  localStorage.setItem(LOCAL_HIDDEN_KEY, JSON.stringify([...set]));
+}
 
 function getOverrides() {
   try { return JSON.parse(localStorage.getItem(LOCAL_OVERRIDES_KEY) || '{}'); } catch (_) { return {}; }
@@ -718,7 +855,7 @@ async function init() {
         p.patchConfig.params.forEach(pr => { customState[idx][pr.key] = pr.default; });
       }
     });
-    document.getElementById('updated-label').textContent = CATALOG.generatedAt ? CATALOG.generatedAt.slice(0, 10) : '';
+    updateGhBadge();
     renderMcuSelect();
     renderSidebar();
   } catch (e) {
@@ -728,15 +865,17 @@ async function init() {
 
 function renderMcuSelect() {
   const sel = document.getElementById('mcu-select');
-  let opts = `<option value="ALL">Tất cả dòng MCU (${CATALOG.projects.length})</option>`;
+  const hidden = getHiddenSet();
+  const visible = CATALOG.projects.filter(p => !hidden.has(p.folder));
+  let opts = `<option value="ALL">Tất cả dòng MCU (${visible.length})</option>`;
   for (const fam of MCU_FAMILIES) {
-    const c = CATALOG.projects.filter(p => matchesMcu(p, fam.id)).length;
+    const c = visible.filter(p => matchesMcu(p, fam.id)).length;
     opts += `<option value="${esc(fam.id)}" ${selectedMcu===fam.id?'selected':''}>${esc(fam.label)} (${c})</option>`;
   }
-  const extra = [...new Set(CATALOG.projects.map(p => p.mcu).filter(Boolean))]
+  const extra = [...new Set(visible.map(p => p.mcu).filter(Boolean))]
     .filter(m => !MCU_FAMILIES.some(f => f.match.some(k => norm(m).includes(k))));
   for (const m of extra) {
-    const c = CATALOG.projects.filter(p => p.mcu === m).length;
+    const c = visible.filter(p => p.mcu === m).length;
     opts += `<option value="${esc(m)}" ${selectedMcu===m?'selected':''}>${esc(m)} (${c})</option>`;
   }
   sel.innerHTML = opts;
@@ -749,7 +888,9 @@ function onMcuChange(val) {
 
 function getFiltered() {
   const q = norm(document.getElementById('search-input').value.trim());
+  const hidden = getHiddenSet();
   return CATALOG.projects.map((p, idx) => ({ p, idx })).filter(({ p }) => {
+    if (hidden.has(p.folder)) return false;
     if (!matchesMcu(p, selectedMcu)) return false;
     if (!q) return true;
     const hay = norm([
@@ -762,7 +903,16 @@ function getFiltered() {
 
 function renderSidebar() {
   const list = getFiltered();
+  const hidden = getHiddenSet();
   document.getElementById('count-label').textContent = `${list.length} mã hàng`;
+  const restoreWrap = document.getElementById('hidden-restore');
+  if (restoreWrap) {
+    restoreWrap.style.display = hidden.size > 0 ? 'block' : 'none';
+    const rb = document.getElementById('btn-restore-hidden');
+    if (rb) rb.textContent = `♻ Hiện lại ${hidden.size} mục đã ẩn`;
+  }
+  updateBulkBar(list);
+
   const el = document.getElementById('sku-list');
 
   if (list.length === 0) {
@@ -783,13 +933,18 @@ function renderSidebar() {
   }
 
   el.innerHTML = list.map(({ p, idx }) => `
-    <button class="sku-item ${idx === activeIdx ? 'active' : ''}" onclick="selectProject(${idx})">
-      <div class="code">
-        <span>${esc(p.code)}</span>
-        <span class="mcu-tag">${esc(p.mcu)}</span>
-      </div>
-      <div class="name">${esc(p.name)}</div>
-    </button>
+    <div class="sku-row">
+      <label class="sku-chk ${selectMode ? 'show' : ''}">
+        <input type="checkbox" ${selectedFolders.has(p.folder) ? 'checked' : ''} onchange="toggleFolderCheck('${esc(p.folder)}', this.checked)">
+      </label>
+      <button class="sku-item ${idx === activeIdx ? 'active' : ''}" onclick="${selectMode ? `toggleFolderCheck('${esc(p.folder)}')` : `selectProject(${idx})`}">
+        <div class="code">
+          <span>${esc(p.code)}</span>
+          <span class="mcu-tag">${esc(p.mcu)}</span>
+        </div>
+        <div class="name">${esc(p.name)}</div>
+      </button>
+    </div>
   `).join('');
 
   renderDetail();
@@ -940,8 +1095,9 @@ function renderDetail() {
           <span>Phiên bản: <b style="color:#e2e8f0;">${esc(p.version)}</b></span>
         </div>
       </div>
-      <div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button class="btn btn-ghost btn-sm" onclick="openEditModal()">✏ Sửa tên / mã</button>
+        <button class="btn btn-danger-ghost btn-sm" onclick="promptDeleteSingle()">🗑 Xóa</button>
       </div>
     </div>
 
@@ -1126,7 +1282,15 @@ async function flashWebUsb() {
 }
 
 /* ===== MODAL & INFO.JSON GENERATOR ===== */
-function openModal(id) { document.getElementById(id).classList.add('open'); if (id === 'modal-new') updateGen(); }
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+  if (id === 'modal-new') { updateGen(); updateGhBadge(); }
+  if (id === 'modal-gh') {
+    const c = getGhConfig();
+    document.getElementById('gh-repo').value = c.repo;
+    document.getElementById('gh-token').value = c.token;
+  }
+}
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
 function applyPreset() {
@@ -1189,6 +1353,9 @@ function openEditModal() {
   document.getElementById('e-name').value = p.name || '';
   document.getElementById('e-aliases').value = (p.aliases || []).join(', ');
   document.getElementById('e-cat').value = p.category || '';
+  const st = document.getElementById('edit-status');
+  if (st) { st.classList.remove('show'); st.textContent = ''; }
+  updateGhBadge();
   updateEditPreview();
   openModal('modal-edit');
 }
@@ -1255,15 +1422,286 @@ function copyAndOpenGitHubEdit() {
   const txt = JSON.stringify(buildEditedInfoJson(), null, 2) + '\n';
   navigator.clipboard.writeText(txt).then(() => {
     showToast('Đã copy info.json — dán đè rồi Commit trên GitHub!');
-    window.open(`https://github.com/${GITHUB_REPO}/edit/main/firmware/${encodeURIComponent(p.folder)}/info.json`, '_blank');
+    window.open(`https://github.com/${getGhConfig().repo}/edit/main/firmware/${encodeURIComponent(p.folder)}/info.json`, '_blank');
   });
+}
+
+/* ===== MULTI-SELECT & DELETE (SINGLE OR BULK) ===== */
+function toggleSelectMode(force) {
+  selectMode = force !== undefined ? force : !selectMode;
+  if (!selectMode) selectedFolders.clear();
+  document.getElementById('btn-bulk-toggle').textContent = selectMode ? '✕ Hủy chọn' : '☑ Chọn xóa';
+  renderSidebar();
+}
+
+function toggleFolderCheck(folder, checked) {
+  const next = checked !== undefined ? checked : !selectedFolders.has(folder);
+  if (next) selectedFolders.add(folder); else selectedFolders.delete(folder);
+  renderSidebar();
+}
+
+function toggleSelectAll(checked) {
+  const list = getFiltered();
+  list.forEach(({ p }) => { if (checked) selectedFolders.add(p.folder); else selectedFolders.delete(p.folder); });
+  renderSidebar();
+}
+
+function updateBulkBar(visibleList) {
+  const bar = document.getElementById('bulk-bar');
+  if (!bar) return;
+  bar.classList.toggle('show', selectMode);
+  const cnt = selectedFolders.size;
+  const delBtn = document.getElementById('btn-bulk-del');
+  if (delBtn) { delBtn.textContent = `🗑 Xóa (${cnt})`; delBtn.disabled = cnt === 0; }
+  const chkAll = document.getElementById('chk-all');
+  if (chkAll) chkAll.checked = visibleList.length > 0 && visibleList.every(({ p }) => selectedFolders.has(p.folder));
+}
+
+function openDeleteModal(folders) {
+  pendingDeleteFolders = folders;
+  const items = folders.map(f => {
+    const p = CATALOG.projects.find(x => x.folder === f);
+    return p ? `• ${p.code} — ${p.name}  (firmware/${p.folder}/)` : `• firmware/${f}/`;
+  });
+  document.getElementById('del-desc').textContent = folders.length === 1
+    ? 'Bạn muốn xóa mã hàng dưới đây?'
+    : `Bạn đang chọn xóa cùng lúc ${folders.length} mã hàng:`;
+  document.getElementById('del-list').textContent = items.join('\n');
+  const ok = hasGhToken();
+  document.getElementById('btn-del-gh').style.display = ok ? 'inline-flex' : 'none';
+  document.getElementById('btn-del-connect').style.display = ok ? 'none' : 'inline-flex';
+  const st = document.getElementById('del-status');
+  st.classList.remove('show'); st.textContent = '';
+  openModal('modal-del');
+}
+
+function promptDeleteSingle() {
+  const p = CATALOG.projects[activeIdx];
+  if (!p) return;
+  openDeleteModal([p.folder]);
+}
+
+function promptDeleteSelected() {
+  if (selectedFolders.size === 0) return;
+  openDeleteModal([...selectedFolders]);
+}
+
+function confirmDeleteLocal() {
+  const hidden = getHiddenSet();
+  pendingDeleteFolders.forEach(f => { hidden.add(f); selectedFolders.delete(f); });
+  saveHiddenSet(hidden);
+  closeModal('modal-del');
+  if (selectMode && selectedFolders.size === 0) toggleSelectMode(false);
+  renderMcuSelect();
+  renderSidebar();
+  showToast(`Đã ẩn ${pendingDeleteFolders.length} mã hàng khỏi danh sách`);
+}
+
+function restoreAllHidden() {
+  localStorage.removeItem(LOCAL_HIDDEN_KEY);
+  renderMcuSelect();
+  renderSidebar();
+  showToast('Đã hiện lại toàn bộ mã hàng');
+}
+
+/* ===== GITHUB REST API HELPERS (ATOMIC DELETE / EDIT / CREATE) ===== */
+async function ghFetch(path, opts = {}) {
+  const { repo, token } = getGhConfig();
+  if (!token) throw new Error('Chưa nhập GitHub Token');
+  const res = await fetch(`https://api.github.com/repos/${repo}${path}`, {
+    ...opts,
+    headers: {
+      'Accept': 'application/vnd.github+json',
+      'Authorization': 'Bearer ' + token,
+      'Content-Type': 'application/json',
+      ...(opts.headers || {})
+    }
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.message || ('GitHub HTTP ' + res.status));
+  return data;
+}
+
+function setBoxStatus(id, msg) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+}
+
+async function saveGitHubConfig() {
+  const repo = document.getElementById('gh-repo').value.trim();
+  const token = document.getElementById('gh-token').value.trim();
+  if (!repo || !token) { setBoxStatus('gh-status', '❌ Vui lòng nhập đủ tên repo và Token.'); return; }
+  localStorage.setItem(LOCAL_GH_KEY, JSON.stringify({ repo, token }));
+  setBoxStatus('gh-status', '⏳ Đang kiểm tra kết nối GitHub...');
+  try {
+    const info = await ghFetch('');
+    if (!info.permissions || !info.permissions.push) {
+      setBoxStatus('gh-status', '⚠ Đọc được repo nhưng Token chưa có quyền ghi (Contents: Read and write).');
+    } else {
+      setBoxStatus('gh-status', `✅ Kết nối thành công repo "${info.full_name}"! Bây giờ bạn có thể Thêm / Sửa / Xóa trực tiếp.`);
+    }
+    updateGhBadge();
+  } catch (e) {
+    setBoxStatus('gh-status', '❌ Lỗi kết nối: ' + e.message);
+  }
+}
+
+function clearGitHubConfig() {
+  localStorage.removeItem(LOCAL_GH_KEY);
+  document.getElementById('gh-token').value = '';
+  updateGhBadge();
+  setBoxStatus('gh-status', 'Đã ngắt kết nối GitHub trên trình duyệt này.');
+}
+
+async function confirmDeleteGitHub() {
+  setBoxStatus('del-status', '⏳ Đang xóa các thư mục đã chọn trên GitHub (1 commit)...');
+  try {
+    const ref = await ghFetch('/git/ref/heads/main');
+    const headSha = ref.object.sha;
+    const commit = await ghFetch(`/git/commits/${headSha}`);
+    const tree = await ghFetch(`/git/trees/${commit.tree.sha}?recursive=1`);
+
+    const prefixes = pendingDeleteFolders.map(f => `firmware/${f}/`);
+    const deletions = tree.tree
+      .filter(item => item.type === 'blob' && prefixes.some(pre => item.path.startsWith(pre)))
+      .map(item => ({ path: item.path, mode: item.mode, type: 'blob', sha: null }));
+
+    if (deletions.length === 0) throw new Error('Không tìm thấy file nào trên nhánh main để xóa.');
+
+    const newTree = await ghFetch('/git/trees', {
+      method: 'POST',
+      body: JSON.stringify({ base_tree: commit.tree.sha, tree: deletions })
+    });
+    const newCommit = await ghFetch('/git/commits', {
+      method: 'POST',
+      body: JSON.stringify({
+        message: `Delete firmware: ${pendingDeleteFolders.join(', ')}`,
+        tree: newTree.sha,
+        parents: [headSha]
+      })
+    });
+    await ghFetch('/git/refs/heads/main', {
+      method: 'PATCH',
+      body: JSON.stringify({ sha: newCommit.sha })
+    });
+
+    // Immediately remove from current UI list while Cloudflare rebuilds (~20s)
+    const delSet = new Set(pendingDeleteFolders);
+    CATALOG.projects = CATALOG.projects.filter(p => !delSet.has(p.folder));
+    pendingDeleteFolders.forEach(f => selectedFolders.delete(f));
+    if (selectMode && selectedFolders.size === 0) toggleSelectMode(false);
+    renderMcuSelect();
+    renderSidebar();
+    setBoxStatus('del-status', `✅ Đã xóa vĩnh viễn ${pendingDeleteFolders.length} mã hàng trên GitHub! Cloudflare đang tự cập nhật (~20 giây).`);
+    showToast('Đã xóa vĩnh viễn trên GitHub!');
+    setTimeout(() => closeModal('modal-del'), 1400);
+  } catch (e) {
+    setBoxStatus('del-status', '❌ Lỗi xóa trên GitHub: ' + e.message);
+  }
+}
+
+function toBase64Utf8(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  bytes.forEach(b => bin += String.fromCharCode(b));
+  return btoa(bin);
+}
+
+function arrayBufToBase64(buf) {
+  const bytes = new Uint8Array(buf);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+
+async function saveEditToGitHub() {
+  const p = CATALOG.projects[activeIdx];
+  const edited = buildEditedInfoJson();
+  setBoxStatus('edit-status', '⏳ Đang lưu info.json lên GitHub...');
+  try {
+    const filePath = `/contents/firmware/${encodeURIComponent(p.folder)}/info.json`;
+    const cur = await ghFetch(filePath);
+    await ghFetch(filePath, {
+      method: 'PUT',
+      body: JSON.stringify({
+        message: `Update SKU info: ${edited.code}`,
+        content: toBase64Utf8(JSON.stringify(edited, null, 2) + '\n'),
+        sha: cur.sha
+      })
+    });
+    // Clear any local override and update live UI
+    const ov = getOverrides(); delete ov[p.folder]; localStorage.setItem(LOCAL_OVERRIDES_KEY, JSON.stringify(ov));
+    p.code = edited.code; p.name = edited.name; p.version = edited.version; p.category = edited.category; p.aliases = edited.aliases;
+    renderSidebar();
+    setBoxStatus('edit-status', '✅ Đã lưu vĩnh viễn lên GitHub! Cloudflare đang tự build lại (~20s).');
+    showToast('Đã lưu lên GitHub!');
+    setTimeout(() => closeModal('modal-edit'), 1300);
+  } catch (e) {
+    setBoxStatus('edit-status', '❌ Lỗi lưu GitHub: ' + e.message);
+  }
+}
+
+async function pushNewProjectToGitHub() {
+  const obj = JSON.parse(document.getElementById('gen-pre').textContent);
+  const folder = obj.code.replace(/[^A-Za-z0-9._-]/g, '-');
+  const fileInput = document.getElementById('g-upload-files');
+  const files = fileInput ? [...fileInput.files] : [];
+  setBoxStatus('new-status', `⏳ Đang tạo thư mục firmware/${folder}/ lên GitHub...`);
+  try {
+    const ref = await ghFetch('/git/ref/heads/main');
+    const headSha = ref.object.sha;
+    const commit = await ghFetch(`/git/commits/${headSha}`);
+
+    // Auto-add selected .hex/.bin files into info.json if not manually listed
+    const existingNames = new Set((obj.files || []).map(x => x.filename));
+    for (const f of files) {
+      if (/\.(hex|bin|eep)$/i.test(f.name) && !existingNames.has(f.name)) {
+        obj.files.push({ filename: f.name, label: f.name, description: '' });
+      }
+    }
+
+    const treeEntries = [];
+    const infoBlob = await ghFetch('/git/blobs', {
+      method: 'POST',
+      body: JSON.stringify({ content: toBase64Utf8(JSON.stringify(obj, null, 2) + '\n'), encoding: 'base64' })
+    });
+    treeEntries.push({ path: `firmware/${folder}/info.json`, mode: '100644', type: 'blob', sha: infoBlob.sha });
+
+    for (const f of files) {
+      const b64 = arrayBufToBase64(await f.arrayBuffer());
+      const blob = await ghFetch('/git/blobs', {
+        method: 'POST',
+        body: JSON.stringify({ content: b64, encoding: 'base64' })
+      });
+      treeEntries.push({ path: `firmware/${folder}/${f.name}`, mode: '100644', type: 'blob', sha: blob.sha });
+    }
+
+    const newTree = await ghFetch('/git/trees', {
+      method: 'POST',
+      body: JSON.stringify({ base_tree: commit.tree.sha, tree: treeEntries })
+    });
+    const newCommit = await ghFetch('/git/commits', {
+      method: 'POST',
+      body: JSON.stringify({ message: `Add firmware SKU: ${obj.code}`, tree: newTree.sha, parents: [headSha] })
+    });
+    await ghFetch('/git/refs/heads/main', {
+      method: 'PATCH',
+      body: JSON.stringify({ sha: newCommit.sha })
+    });
+    setBoxStatus('new-status', `✅ Đã tạo thành công firmware/${folder}/ (${treeEntries.length} file) trên GitHub! Đợi ~20–30 giây rồi bấm F5 tải lại web.`);
+    showToast('Đã đẩy mã hàng mới lên GitHub!');
+  } catch (e) {
+    setBoxStatus('new-status', '❌ Lỗi đẩy lên GitHub: ' + e.message);
+  }
 }
 
 document.addEventListener('keydown', e => {
   if (e.key === '/' && !['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)) {
     e.preventDefault(); document.getElementById('search-input').focus();
   }
-  if (e.key === 'Escape') { closeModal('modal-new'); closeModal('modal-help'); closeModal('modal-edit'); }
+  if (e.key === 'Escape') { closeModal('modal-new'); closeModal('modal-help'); closeModal('modal-edit'); closeModal('modal-del'); closeModal('modal-gh'); }
 });
 
 init();
