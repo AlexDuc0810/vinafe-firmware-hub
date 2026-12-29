@@ -1,33 +1,32 @@
 {
-  "code": "MA-HANG-001",
-  "aliases": ["TEN-GOI-KHAC", "MA-CU"],
-  "name": "Tên mạch / Dự án mẫu",
+  "code": "MA-HANG-CUA-BAN",
+  "aliases": ["TEN-GOI-KHAC"],
+  "name": "Tên mạch / Sản phẩm",
   "category": "Điều khiển / Cảm biến",
-  "mcu": "ATtiny13A",
-  "package": "SOIC-8",
-  "clock": "1.2 MHz nội",
+  "mcu": "ATmega8A",
+  "package": "TQFP-32",
+  "clock": "8 MHz nội",
   "programmer": "ProgISP (USB ISP V2.0) / USBasp",
   "version": "v1.0",
   "updatedAt": "2026-12-29",
   "fuses": {
-    "low": "0x6A",
-    "high": "0xFF",
+    "low": "0xE4",
+    "high": "0xD9",
     "ext": "",
-    "note": "Ghi chú Fuse (nếu chip mới dùng mặc định thì ghi rõ)"
+    "note": "Ghi chú Fuse (để trống nếu dùng STM8/STM32/8051/ESP32)"
   },
   "ispPinout": "1:RST | 2:SCK | 3:MISO | 4:MOSI | 5:VCC | 6:GND",
   "notes": [
-    "Lưu ý 1 khi nạp hoặc cắm jumper trên mạch",
-    "Lưu ý 2 về nguồn cấp hoặc kiểm tra sau khi nạp"
+    "Lưu ý kỹ thuật 1",
+    "Lưu ý kỹ thuật 2"
   ],
-  "tags": ["ATtiny13A", "Relay"],
-  "toolUrl": "",
-  "toolLabel": "",
+  "tags": ["ATmega8A", "Relay"],
+  "patchConfig": null,
   "files": [
     {
       "filename": "firmware_v1.hex",
-      "label": "Phiên bản tiêu chuẩn v1.0",
-      "description": "Mô tả chức năng của file .hex/.bin này"
+      "label": "Bản chuẩn v1.0",
+      "description": "Mô tả chức năng file nạp"
     }
   ]
 }

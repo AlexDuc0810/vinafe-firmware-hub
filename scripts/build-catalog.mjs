@@ -131,6 +131,7 @@ function build() {
       tags: Array.isArray(info.tags) ? info.tags : [],
       toolUrl: info.toolUrl || '',
       toolLabel: info.toolLabel || '',
+      patchConfig: info.patchConfig || null,
       files: filesOut
     });
   }

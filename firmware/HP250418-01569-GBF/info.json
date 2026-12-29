@@ -24,17 +24,138 @@
   ],
   "tags": ["ATtiny13A", "Bồn tiểu nam", "Xả nước", "Relay 5V", "NPN/PNP", "VINA FE"],
   "toolUrl": "tools/attiny13-gbf.html",
-  "toolLabel": "⚙ Tùy chỉnh thời gian & Mô phỏng trực tiếp",
+  "toolLabel": "🧪 Mở trình mô phỏng chi tiết",
+  "patchConfig": {
+    "baseFile": "01_BonTieuNam_ATtiny13.hex",
+    "magicHex": "A55AF113",
+    "avrWebUsb": {
+      "signature": "1E9007",
+      "pageSize": 32,
+      "lfuse": "6A",
+      "hfuse": "FF"
+    },
+    "params": [
+      {
+        "key": "mode",
+        "offset": 4,
+        "type": "select",
+        "label": "Chế độ hoạt động",
+        "default": 0,
+        "options": [
+          { "value": 0, "label": "0 — Bồn Tiểu Nam (Xả 2 lần — Cách A)" },
+          { "value": 1, "label": "1 — Xả nước không delay (Trực tiếp)" }
+        ]
+      },
+      {
+        "key": "t_min_ds",
+        "offset": 5,
+        "type": "range",
+        "label": "Thời gian T min (biến trở 20K mức nhỏ nhất)",
+        "min": 5,
+        "max": 150,
+        "step": 1,
+        "scale": 0.1,
+        "decimals": 1,
+        "unit": "s",
+        "default": 10,
+        "showWhen": { "mode": 0 }
+      },
+      {
+        "key": "t_max_ds",
+        "offset": 6,
+        "type": "range",
+        "label": "Thời gian T max (biến trở 20K mức lớn nhất)",
+        "min": 10,
+        "max": 250,
+        "step": 5,
+        "scale": 0.1,
+        "decimals": 1,
+        "unit": "s",
+        "default": 50,
+        "showWhen": { "mode": 0 }
+      },
+      {
+        "key": "mult",
+        "offset": 7,
+        "type": "range",
+        "label": "Hệ số xả lần 2 khi người rời đi",
+        "min": 1,
+        "max": 10,
+        "step": 1,
+        "scale": 1,
+        "decimals": 0,
+        "unit": "×T",
+        "default": 3,
+        "showWhen": { "mode": 0 }
+      },
+      {
+        "key": "detect_ds",
+        "offset": 8,
+        "type": "range",
+        "label": "Lọc người đi ngang (phải đứng đủ)",
+        "min": 1,
+        "max": 50,
+        "step": 1,
+        "scale": 0.1,
+        "decimals": 1,
+        "unit": "s",
+        "default": 5,
+        "showWhen": { "mode": 0 }
+      },
+      {
+        "key": "leave_ds",
+        "offset": 9,
+        "type": "range",
+        "label": "Lọc mất tín hiệu trước xả lần 2",
+        "min": 1,
+        "max": 50,
+        "step": 1,
+        "scale": 0.1,
+        "decimals": 1,
+        "unit": "s",
+        "default": 5,
+        "showWhen": { "mode": 0 }
+      },
+      {
+        "key": "debounce_10ms",
+        "offset": 10,
+        "type": "range",
+        "label": "Lọc chống nhiễu ngõ vào (Debounce)",
+        "min": 1,
+        "max": 50,
+        "step": 1,
+        "scale": 10,
+        "decimals": 0,
+        "unit": "ms",
+        "default": 5,
+        "showWhen": { "mode": 1 }
+      },
+      {
+        "key": "max_on_sec",
+        "offset": 11,
+        "type": "range",
+        "label": "Tự ngắt chống kẹt cảm biến (0 = Tắt)",
+        "min": 0,
+        "max": 240,
+        "step": 5,
+        "scale": 1,
+        "decimals": 0,
+        "unit": "s",
+        "default": 0,
+        "showWhen": { "mode": 1 }
+      }
+    ]
+  },
   "files": [
     {
       "filename": "01_BonTieuNam_ATtiny13.hex",
-      "label": "Chế độ 1 — Bồn Tiểu Nam (Xả 2 lần, Cách A)",
-      "description": "Đứng vào (lọc 0.5s) → Đóng relay xả tráng T (1–5s theo biến trở 20K) → Nhả relay chờ rời đi → Mất tín hiệu (0.5s) → Đóng xả sạch 3×T (3–15s)."
+      "label": "Chế độ 1 — Bồn Tiểu Nam (Mặc định T = 1–5s, ×3)",
+      "description": "Đứng vào (lọc 0.5s) → Đóng relay xả tráng T (1–5s theo biến trở 20K) → Nhả relay → Rời đi (0.5s) → Đóng xả sạch 3×T (3–15s)."
     },
     {
       "filename": "02_XaNuocKhongDelay_ATtiny13.hex",
-      "label": "Chế độ 2 — Xả Nước Không Delay (Trực tiếp)",
-      "description": "Có tín hiệu cảm biến IN → Đóng relay ngay; mất tín hiệu IN → Nhả relay ngay (lọc chống nhiễu 50ms)."
+      "label": "Chế độ 2 — Xả Nước Không Delay (Mặc định lọc 50ms)",
+      "description": "Có tín hiệu cảm biến IN → Đóng relay ngay; mất tín hiệu IN → Nhả relay ngay."
     }
   ]
 }
