@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VINA FE — Kho Firmware &amp; Mã Hàng</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --surface: #151f32;
+    --surface2: #1e293b;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --primary: #38bdf8;
+    --primary-dark: #0284c7;
+    --green: #22c55e;
+    --amber: #f59e0b;
+    --purple: #a78bfa;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding: 20px;
+  }
+  .container { max-width: 1120px; margin: 0 auto; }
+
+  /* Header */
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 20px;
+  }
+  .brand h1 { font-size: 1.5rem; color: var(--primary); letter-spacing: -0.01em; }
+  .brand .sub { font-size: 0.88rem; color: var(--muted); }
+  .header-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  /* Buttons */
+  .btn {
+    padding: 9px 15px;
+    border-radius: 9px;
+    border: 1px solid transparent;
+    font-weight: 600;
+    font-size: 0.86rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    transition: opacity 0.15s, background 0.15s, transform 0.1s;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--primary-dark); color: #fff; }
+  .btn-primary:hover { background: #0369a1; }
+  .btn-green { background: #16a34a; color: #fff; }
+  .btn-green:hover { background: #15803d; }
+  .btn-purple { background: #6d28d9; color: #fff; }
+  .btn-purple:hover { background: #5b21b6; }
+  .btn-outline { background: var(--surface); color: var(--text); border-color: var(--border); }
+  .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+  .btn-sm { padding: 6px 11px; font-size: 0.8rem; border-radius: 7px; }
+
+  /* Search & Stats Bar */
+  .toolbar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 18px;
+  }
+  .search-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .search-wrap {
+    flex: 1;
+    min-width: 240px;
+    position: relative;
+  }
+  .search-wrap input {
+    width: 100%;
+    padding: 12px 42px 12px 16px;
+    background: #0b1220;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 0.96rem;
+    outline: none;
+  }
+  .search-wrap input:focus { border-color: var(--primary); }
+  .search-wrap .kbd {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.75rem;
+    color: var(--muted);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-family: Consolas, monospace;
+  }
+  .stats {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .stat-pill {
+    background: #0b1220;
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 8px;
+  }
+  .stat-pill b { color: var(--primary); }
+
+  /* Filter chips */
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+  .chip-label { font-size: 0.8rem; color: var(--muted); margin-right: 4px; }
+  .chip {
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    background: #0b1220;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .chip:hover { color: var(--text); border-color: #64748b; }
+  .chip.active {
+    background: rgba(56, 189, 248, 0.16);
+    color: var(--primary);
+    border-color: var(--primary);
+  }
+
+  /* Project Card */
+  .project-list { display: flex; flex-direction: column; gap: 16px; }
+  .project-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    transition: border-color 0.15s;
+  }
+  .project-card:hover { border-color: #475569; }
+  .proj-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .code-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 5px; }
+  .sku-badge {
+    font-family: Consolas, 'Courier New', monospace;
+    font-size: 1.02rem;
+    font-weight: 700;
+    background: rgba(56, 189, 248, 0.14);
+    color: var(--primary);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    padding: 4px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .sku-badge:hover { background: rgba(56, 189, 248, 0.24); }
+  .badge {
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--surface2);
+    color: #cbd5e1;
+    border: 1px solid var(--border);
+  }
+  .badge-mcu { background: rgba(34, 197, 94, 0.12); color: #86efac; border-color: rgba(34, 197, 94, 0.35); }
+  .badge-ver { background: rgba(167, 139, 250, 0.14); color: #ddd6fe; border-color: rgba(167, 139, 250, 0.35); }
+  .proj-title { font-size: 1.12rem; font-weight: 700; color: #fff; }
+  .proj-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* Fuse Box */
+  .fuse-box {
+    background: rgba(245, 158, 11, 0.08);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    border-radius: 9px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 0.84rem;
+  }
+  .fuse-vals { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .fuse-chip {
+    font-family: Consolas, monospace;
+    background: #0b1220;
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    color: #fde68a;
+    padding: 3px 9px;
+    border-radius: 6px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .fuse-note { color: #fde68a; font-size: 0.82rem; }
+
+  /* Files list */
+  .files-grid { display: flex; flex-direction: column; gap: 9px; margin-bottom: 14px; }
+  .file-row {
+    background: #0d1526;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 11px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .file-info { flex: 1; min-width: 240px; }
+  .file-name { font-weight: 700; font-size: 0.92rem; color: #fff; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .ext-tag {
+    font-family: Consolas, monospace;
+    font-size: 0.72rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(56, 189, 248, 0.16);
+    color: var(--primary);
+  }
+  .size-tag { font-family: Consolas, monospace; font-size: 0.76rem; color: var(--muted); font-weight: 400; }
+  .file-desc { font-size: 0.82rem; color: var(--muted); margin-top: 3px; }
+  .file-fname { font-family: Consolas, monospace; font-size: 0.76rem; color: #64748b; margin-top: 2px; }
+
+  /* ISP & Notes */
+  .details-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(51, 65, 85, 0.6);
+    font-size: 0.82rem;
+  }
+  .detail-block h4 { color: var(--primary); font-size: 0.82rem; margin-bottom: 5px; }
+  .isp-bar {
+    font-family: Consolas, monospace;
+    background: #0b1220;
+    border: 1px solid var(--border);
+    padding: 8px 10px;
+    border-radius: 7px;
+    color: #a5f3fc;
+    font-size: 0.8rem;
+  }
+  .notes-list { padding-left: 16px; color: #cbd5e1; display: flex; flex-direction: column; gap: 4px; }
+
+  /* Empty state */
+  .empty {
+    text-align: center;
+    padding: 48px 20px;
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+    color: var(--muted);
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.78);
+    z-index: 50;
+    padding: 20px;
+    overflow-y: auto;
+    align-items: flex-start;
+    justify-content: center;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    width: 100%;
+    max-width: 760px;
+    padding: 22px;
+    margin: 20px auto;
+  }
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .modal-head h2 { font-size: 1.15rem; color: var(--primary); }
+  .close-btn {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-size: 1.4rem;
+    cursor: pointer;
+    padding: 0 6px;
+  }
+  .close-btn:hover { color: #fff; }
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .field label { display: block; font-size: 0.8rem; color: #cbd5e1; margin-bottom: 4px; font-weight: 600; }
+  .field input, .field textarea {
+    width: 100%;
+    padding: 8px 10px;
+    background: #0b1220;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    color: var(--text);
+    font-size: 0.86rem;
+    font-family: inherit;
+  }
+  .field textarea { min-height: 68px; resize: vertical; }
+  .json-pre {
+    background: #020617;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    font-family: Consolas, monospace;
+    font-size: 0.78rem;
+    color: #86efac;
+    max-height: 200px;
+    overflow: auto;
+    white-space: pre;
+    margin-top: 10px;
+  }
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #16a34a;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 9px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    z-index: 100;
+  }
+  .toast.show { opacity: 1; }
+  code {
+    background: rgba(148, 163, 184, 0.15);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-family: Consolas, monospace;
+    font-size: 0.86em;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="brand">
+      <h1>VINA FE — Kho Lưu Trữ Firmware &amp; Mã Hàng</h1>
+      <div class="sub">Tra cứu nhanh file nạp (.HEX / .BIN), Fuse bit &amp; sơ đồ nạp theo đúng Mã Hàng</div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-primary" onclick="openModal('modal-gen')">＋ Tạo info.json Mã Hàng Mới</button>
+      <button class="btn btn-outline" onclick="openModal('modal-guide')">📖 Cách thêm lên GitHub</button>
+    </div>
+  </header>
+
+  <section class="toolbar">
+    <div class="search-row">
+      <div class="search-wrap">
+        <input id="search-input" type="text" placeholder="Tìm theo Mã hàng (VD: HP250418, 01569, GBF), tên mạch, loại MCU..." oninput="renderList()">
+        <span class="kbd">/</span>
+      </div>
+      <div class="stats" id="stats-bar">
+        <div class="stat-pill">Đang tải danh mục...</div>
+      </div>
+    </div>
+    <div class="chips" id="mcu-chips"></div>
+  </section>
+
+  <main id="project-list" class="project-list"></main>
+</div>
+
+<!-- MODAL: TAO FILE INFO.JSON -->
+<div class="modal-backdrop" id="modal-gen" onclick="if(event.target===this) closeModal('modal-gen')">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>Tạo nhanh file <code>info.json</code> cho Mã Hàng Mới</h2>
+      <button class="close-btn" onclick="closeModal('modal-gen')">&times;</button>
+    </div>
+    <div class="form-grid">
+      <div class="field"><label>Mã Hàng (tên thư mục trên GitHub) *</label><input id="g-code" placeholder="VD: HP260110-02001-RF" oninput="updateJsonGen()"></div>
+      <div class="field"><label>Mã gọi khác / Mã cũ (cách bằng dấu phẩy)</label><input id="g-aliases" placeholder="VD: 02001, MachRF-v1" oninput="updateJsonGen()"></div>
+      <div class="field"><label>Tên sản phẩm / Mạch *</label><input id="g-name" placeholder="VD: Mạch điều khiển RF 2 kênh" oninput="updateJsonGen()"></div>
+      <div class="field"><label>Nhóm sản phẩm</label><input id="g-cat" placeholder="VD: Điều khiển RF / Cảm biến" oninput="updateJsonGen()"></div>
+      <div class="field"><label>Loại MCU *</label><input id="g-mcu" placeholder="VD: ATtiny13A / ATmega8 / STM8S003" oninput="updateJsonGen()"></div>
+      <div class="field"><label>Kiểu chân (Package)</label><input id="g-pkg" placeholder="VD: SOIC-8 / TQFP-32" oninput="updateJsonGen()"></div>
+      <div class="field"><label>Xung nhịp (Clock)</label><input id="g-clock" placeholder="VD: 1.2 MHz nội / 8 MHz" oninput="updateJsonGen()"></div>
+      <div class="field"><label>Phiên bản</label><input id="g-ver" value="v1.0" oninput="updateJsonGen()"></div>
+      <div class="field"><label>Fuse Low (nếu là AVR)</label><input id="g-flow" placeholder="VD: 0x6A" oninput="updateJsonGen()"></div>
+      <div class="field"><label>Fuse High (nếu là AVR)</label><input id="g-fhigh" placeholder="VD: 0xFF" oninput="updateJsonGen()"></div>
+      <div class="field"><label>Fuse Ext (nếu có)</label><input id="g-fext" placeholder="VD: 0xFF hoặc bỏ trống" oninput="updateJsonGen()"></div>
+      <div class="field"><label>Mạch nạp khuyên dùng</label><input id="g-prog" value="ProgISP (USB ISP V2.0) / USBasp" oninput="updateJsonGen()"></div>
+    </div>
+    <div class="field" style="margin-bottom:10px;"><label>Ghi chú Fuse bit</label><input id="g-fnote" placeholder="VD: Mặc định nhà máy — chip mới không cần ghi Fuse" oninput="updateJsonGen()"></div>
+    <div class="field" style="margin-bottom:10px;"><label>Sơ đồ chân nạp ISP</label><input id="g-isp" value="1:RST | 2:SCK | 3:MISO | 4:MOSI | 5:VCC | 6:GND" oninput="updateJsonGen()"></div>
+    <div class="field" style="margin-bottom:10px;">
+      <label>Danh sách file nạp (mỗi dòng: <code>ten_file.hex | Tên hiển thị | Mô tả ngắn</code>)</label>
+      <textarea id="g-files" placeholder="firmware_v1.hex | Bản chuẩn v1.0 | Chạy chế độ mặc định" oninput="updateJsonGen()"></textarea>
+    </div>
+    <div class="field">
+      <label>Lưu ý kỹ thuật / Jumper (mỗi dòng 1 ý)</label>
+      <textarea id="g-notes" placeholder="Rút jumper trước khi nạp&#10;Nguồn cấp 12VDC" oninput="updateJsonGen()"></textarea>
+    </div>
+
+    <div class="json-pre" id="gen-preview"></div>
+    <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
+      <button class="btn btn-green" onclick="downloadGenJson()">⬇ Tải file info.json</button>
+      <button class="btn btn-outline" onclick="copyGenJson()">📋 Copy nội dung JSON</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: HUONG DAN THEM LEN GITHUB -->
+<div class="modal-backdrop" id="modal-guide" onclick="if(event.target===this) closeModal('modal-guide')">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>Cách Thêm Mã Hàng Mới Lên GitHub (Tự Cập Nhật Web)</h2>
+      <button class="close-btn" onclick="closeModal('modal-guide')">&times;</button>
+    </div>
+    <ol style="padding-left:20px; display:flex; flex-direction:column; gap:10px; font-size:0.9rem; color:#e2e8f0;">
+      <li>Bấm nút <b>＋ Tạo info.json Mã Hàng Mới</b> trên trang này, điền thông tin rồi bấm <b>Tải file <code>info.json</code></b>.</li>
+      <li>Trên máy tính, tạo 1 thư mục đặt đúng tên <b>Mã Hàng</b> (VD: <code>HP260110-02001-RF</code>), bỏ file <code>info.json</code> và các file <code>.hex</code> / <code>.bin</code> vào trong đó.</li>
+      <li>Mở kho lưu trữ (Repository) trên <b>GitHub</b> → bấm vào thư mục <code>firmware/</code> → chọn <b>Add file → Upload files</b> → kéo thả nguyên thư mục Mã Hàng đó vào → bấm <b>Commit changes</b>.</li>
+      <li><b>Cloudflare tự động chạy build trong ~15 giây:</b> tự kiểm tra checksum file <code>.hex</code>, tự cập nhật danh mục tìm kiếm và hiển thị ngay mã hàng mới lên trang web này!</li>
+    </ol>
+  </div>
+</div>
+
+<div class="toast" id="toast">Đã sao chép!</div>
+
+<script>
+let CATALOG = { projects: [], projectCount: 0, fileCount: 0, generatedAt: '' };
+let selectedMcu = 'ALL';
+
+function norm(s) {
+  return (s || '')
+    .toString()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd');
+}
+
+function esc(s) {
+  return (s || '').toString()
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+function copyText(txt, label) {
+  navigator.clipboard.writeText(txt).then(() => showToast('Đã copy ' + (label || txt)));
+}
+
+function formatBytes(b) {
+  if (b < 1024) return b + ' B';
+  return (b / 1024).toFixed(2) + ' KB';
+}
+
+async function loadCatalog() {
+  try {
+    const res = await fetch('catalog.json?v=' + Date.now());
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    CATALOG = await res.json();
+    renderStats();
+    renderChips();
+    renderList();
+  } catch (e) {
+    document.getElementById('project-list').innerHTML =
+      `<div class="empty"><h3>Không tải được catalog.json</h3><p style="margin-top:6px;">Nếu bạn đang mở file trực tiếp bằng <code>file://</code>, hãy đẩy lên Cloudflare hoặc chạy qua máy chủ web local.<br>Chi tiết: ${esc(e.message)}</p></div>`;
+  }
+}
+
+function renderStats() {
+  const dt = CATALOG.generatedAt ? CATALOG.generatedAt.slice(0, 10) : '—';
+  document.getElementById('stats-bar').innerHTML = `
+    <div class="stat-pill">Mã hàng: <b>${CATALOG.projectCount || 0}</b></div>
+    <div class="stat-pill">File nạp: <b>${CATALOG.fileCount || 0}</b></div>
+    <div class="stat-pill">Cập nhật: <b>${esc(dt)}</b></div>
+  `;
+}
+
+function renderChips() {
+  const mcus = [...new Set(CATALOG.projects.map(p => p.mcu).filter(Boolean))].sort();
+  let html = '<span class="chip-label">Lọc MCU:</span>';
+  html += `<button class="chip ${selectedMcu==='ALL'?'active':''}" onclick="setMcu('ALL')">Tất cả (${CATALOG.projects.length})</button>`;
+  for (const m of mcus) {
+    const cnt = CATALOG.projects.filter(p => p.mcu === m).length;
+    html += `<button class="chip ${selectedMcu===m?'active':''}" onclick="setMcu('${esc(m)}')">${esc(m)} (${cnt})</button>`;
+  }
+  document.getElementById('mcu-chips').innerHTML = html;
+}
+
+function setMcu(m) {
+  selectedMcu = m;
+  renderChips();
+  renderList();
+}
+
+function renderList() {
+  const q = norm(document.getElementById('search-input').value.trim());
+  const filtered = CATALOG.projects.filter(p => {
+    if (selectedMcu !== 'ALL' && p.mcu !== selectedMcu) return false;
+    if (!q) return true;
+    const hay = norm([
+      p.code,
+      ...(p.aliases || []),
+      p.name,
+      p.category,
+      p.mcu,
+      p.package,
+      ...(p.tags || []),
+      ...(p.files || []).map(f => f.filename + ' ' + f.label + ' ' + f.description)
+    ].join(' '));
+    return q.split(/\s+/).every(tok => hay.includes(tok));
+  });
+
+  const listEl = document.getElementById('project-list');
+  if (filtered.length === 0) {
+    listEl.innerHTML = `<div class="empty"><h3>Không tìm thấy mã hàng phù hợp</h3><p style="margin-top:6px;">Thử nhập ngắn hơn (VD: <code>01569</code>, <code>GBF</code>, <code>ATtiny13</code>) hoặc chọn lại bộ lọc <b>Tất cả</b>.</p></div>`;
+    return;
+  }
+
+  listEl.innerHTML = filtered.map(p => {
+    const fuses = p.fuses && (p.fuses.low || p.fuses.high || p.fuses.ext) ? `
+      <div class="fuse-box">
+        <div class="fuse-vals">
+          <b style="color:#fbbf24;">⚙ Fuse Bit:</b>
+          ${p.fuses.low  ? `<span class="fuse-chip" title="Click để copy" onclick="copyText('${esc(p.fuses.low)}','Fuse Low')">Low: ${esc(p.fuses.low)}</span>` : ''}
+          ${p.fuses.high ? `<span class="fuse-chip" title="Click để copy" onclick="copyText('${esc(p.fuses.high)}','Fuse High')">High: ${esc(p.fuses.high)}</span>` : ''}
+          ${p.fuses.ext  ? `<span class="fuse-chip" title="Click để copy" onclick="copyText('${esc(p.fuses.ext)}','Fuse Ext')">Ext: ${esc(p.fuses.ext)}</span>` : ''}
+        </div>
+        ${p.fuses.note ? `<div class="fuse-note">${esc(p.fuses.note)}</div>` : ''}
+      </div>` : '';
+
+    const filesHtml = (p.files || []).map(f => `
+      <div class="file-row">
+        <div class="file-info">
+          <div class="file-name">
+            <span class="ext-tag">${esc(f.ext)}</span>
+            <span>${esc(f.label)}</span>
+            <span class="size-tag">Flash: ${formatBytes(f.flashBytes)}</span>
+          </div>
+          ${f.description ? `<div class="file-desc">${esc(f.description)}</div>` : ''}
+          <div class="file-fname">${esc(f.filename)}</div>
+        </div>
+        <div>
+          <a class="btn btn-green btn-sm" href="${esc(f.url)}" download="${esc(f.filename)}">⬇ Tải ${esc(f.ext)}</a>
+        </div>
+      </div>`).join('');
+
+    const notesHtml = (p.notes && p.notes.length) ? `
+      <div class="detail-block">
+        <h4>Lưu ý kỹ thuật &amp; Jumper</h4>
+        <ul class="notes-list">${p.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>
+      </div>` : '';
+
+    const ispHtml = p.ispPinout ? `
+      <div class="detail-block">
+        <h4>Sơ đồ chân nạp ISP</h4>
+        <div class="isp-bar">${esc(p.ispPinout)}</div>
+        ${p.programmer ? `<div style="margin-top:6px;color:var(--muted);">Mạch nạp: <b style="color:#e2e8f0;">${esc(p.programmer)}</b></div>` : ''}
+      </div>` : '';
+
+    return `
+      <article class="project-card">
+        <div class="proj-head">
+          <div>
+            <div class="code-row">
+              <span class="sku-badge" title="Click để copy Mã Hàng" onclick="copyText('${esc(p.code)}','Mã hàng ${esc(p.code)}')">${esc(p.code)}</span>
+              <span class="badge badge-mcu">${esc(p.mcu)}${p.package ? ' • ' + esc(p.package) : ''}</span>
+              <span class="badge badge-ver">${esc(p.version)}</span>
+              ${p.category ? `<span class="badge">${esc(p.category)}</span>` : ''}
+            </div>
+            <div class="proj-title">${esc(p.name)}</div>
+            <div class="proj-meta">
+              ${p.clock ? `<span>⏱ Xung: <b>${esc(p.clock)}</b></span>` : ''}
+              ${p.updatedAt ? `<span>📅 Cập nhật: <b>${esc(p.updatedAt)}</b></span>` : ''}
+              ${p.aliases && p.aliases.length ? `<span>🏷 Mã khác: ${esc(p.aliases.join(', '))}</span>` : ''}
+            </div>
+          </div>
+          <div>
+            ${p.toolUrl ? `<a class="btn btn-purple" href="${esc(p.toolUrl)}">${esc(p.toolLabel || '⚙ Mở công cụ tùy chỉnh')}</a>` : ''}
+          </div>
+        </div>
+
+        ${fuses}
+        <div class="files-grid">${filesHtml || '<div style="color:var(--muted);font-size:0.85rem;">Chưa có file .hex/.bin trong thư mục này.</div>'}</div>
+        ${(ispHtml || notesHtml) ? `<div class="details-grid">${ispHtml}${notesHtml}</div>` : ''}
+      </article>
+    `;
+  }).join('');
+}
+
+/* Modal & info.json Generator */
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+  if (id === 'modal-gen') updateJsonGen();
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function buildGenObj() {
+  const splitComma = v => v.split(',').map(x => x.trim()).filter(Boolean);
+  const files = document.getElementById('g-files').value
+    .split(/\r?\n/).map(l => l.trim()).filter(Boolean)
+    .map(l => {
+      const [filename, label, description] = l.split('|').map(x => (x || '').trim());
+      return { filename, label: label || filename, description: description || '' };
+    });
+  const notes = document.getElementById('g-notes').value
+    .split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+
+  return {
+    code: document.getElementById('g-code').value.trim() || 'MA-HANG-MOI',
+    aliases: splitComma(document.getElementById('g-aliases').value),
+    name: document.getElementById('g-name').value.trim() || 'Tên dự án mới',
+    category: document.getElementById('g-cat').value.trim() || 'Điều khiển',
+    mcu: document.getElementById('g-mcu').value.trim() || 'ATtiny13A',
+    package: document.getElementById('g-pkg').value.trim(),
+    clock: document.getElementById('g-clock').value.trim(),
+    programmer: document.getElementById('g-prog').value.trim(),
+    version: document.getElementById('g-ver').value.trim() || 'v1.0',
+    updatedAt: new Date().toISOString().slice(0, 10),
+    fuses: {
+      low: document.getElementById('g-flow').value.trim(),
+      high: document.getElementById('g-fhigh').value.trim(),
+      ext: document.getElementById('g-fext').value.trim(),
+      note: document.getElementById('g-fnote').value.trim()
+    },
+    ispPinout: document.getElementById('g-isp').value.trim(),
+    notes,
+    tags: [document.getElementById('g-mcu').value.trim(), document.getElementById('g-cat').value.trim()].filter(Boolean),
+    toolUrl: '',
+    toolLabel: '',
+    files
+  };
+}
+
+function updateJsonGen() {
+  document.getElementById('gen-preview').textContent = JSON.stringify(buildGenObj(), null, 2);
+}
+
+function downloadGenJson() {
+  const txt = JSON.stringify(buildGenObj(), null, 2) + '\n';
+  const blob = new Blob([txt], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'info.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function copyGenJson() {
+  copyText(JSON.stringify(buildGenObj(), null, 2) + '\n', 'info.json');
+}
+
+/* Keyboard shortcut '/' to jump to search */
+document.addEventListener('keydown', (e) => {
+  if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+    e.preventDefault();
+    document.getElementById('search-input').focus();
+  }
+  if (e.key === 'Escape') {
+    closeModal('modal-gen');
+    closeModal('modal-guide');
+  }
+});
+
+loadCatalog();
+</script>
+</body>
+</html>

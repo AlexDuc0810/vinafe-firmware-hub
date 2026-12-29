@@ -1,0 +1,67 @@
+{
+    "generatedAt":  "2026-12-29T07:12:30Z",
+    "projectCount":  1,
+    "fileCount":  2,
+    "projects":  [
+                     {
+                         "folder":  "HP250418-01569-GBF",
+                         "code":  "HP250418-01569-GBF",
+                         "aliases":  [
+                                         "01569",
+                                         "GBF-V2.1",
+                                         "ATTINY13-TRE-1-5S"
+                                     ],
+                         "name":  "Mạch Tạo Trễ Cảm Biến Bồn Tiểu Nam / Xả Nước (GBF ver 2_1)",
+                         "category":  "Thiết bị vệ sinh / Cảm biến",
+                         "mcu":  "ATtiny13A",
+                         "package":  "SOIC-8",
+                         "clock":  "1.2 MHz nội (9.6MHz / 8)",
+                         "programmer":  "ProgISP (USB ISP V2.0) / USBasp",
+                         "version":  "v2.1",
+                         "updatedAt":  "2026-12-29",
+                         "fuses":  {
+                                       "low":  "0x6A",
+                                       "high":  "0xFF",
+                                       "ext":  "",
+                                       "note":  "Đúng Fuse mặc định nhà máy ATtiny13A — chip mới KHÔNG cần tích Program Fuse!"
+                                   },
+                         "ispPinout":  "1:RST(PB5) | 2:SCK(PB2) | 3:MISO(PB1) | 4:MOSI(PB0) | 5:VCC(+5V) | 6:GND",
+                         "notes":  [
+                                       "Rút jumper PB2 khi nạp ISP và để trống PB2 khi chạy bình thường (code tự điều khiển trở R5 = 10K kéo lên cho NPN / kéo xuống cho PNP).",
+                                       "Jumper NPN (trái): dùng cảm biến NPN kích mức thấp (0V). Jumper PNP (phải): dùng cảm biến PNP kích mức cao (+5V/+12V).",
+                                       "Jumper 12V / 5V: chọn điện áp cấp ra chân V+ trên domino cảm biến.",
+                                       "Có Watchdog 1s chống treo MCU khi van điện từ đóng ngắt gây nhiễu."
+                                   ],
+                         "tags":  [
+                                      "ATtiny13A",
+                                      "Bồn tiểu nam",
+                                      "Xả nước",
+                                      "Relay 5V",
+                                      "NPN/PNP",
+                                      "VINA FE"
+                                  ],
+                         "toolUrl":  "tools/attiny13-gbf.html",
+                         "toolLabel":  "⚙ Tùy chỉnh thời gian \u0026 Mô phỏng trực tiếp",
+                         "files":  [
+                                       {
+                                           "filename":  "01_BonTieuNam_ATtiny13.hex",
+                                           "label":  "Chế độ 1 — Bồn Tiểu Nam (Xả 2 lần, Cách A)",
+                                           "description":  "Đứng vào (lọc 0.5s) → Đóng relay xả tráng T (1–5s theo biến trở 20K) → Nhả relay chờ rời đi → Mất tín hiệu (0.5s) → Đóng xả sạch 3×T (3–15s).",
+                                           "ext":  "HEX",
+                                           "fileSize":  2161,
+                                           "flashBytes":  762,
+                                           "url":  "firmware/HP250418-01569-GBF/01_BonTieuNam_ATtiny13.hex"
+                                       },
+                                       {
+                                           "filename":  "02_XaNuocKhongDelay_ATtiny13.hex",
+                                           "label":  "Chế độ 2 — Xả Nước Không Delay (Trực tiếp)",
+                                           "description":  "Có tín hiệu cảm biến IN → Đóng relay ngay; mất tín hiệu IN → Nhả relay ngay (lọc chống nhiễu 50ms).",
+                                           "ext":  "HEX",
+                                           "fileSize":  2161,
+                                           "flashBytes":  762,
+                                           "url":  "firmware/HP250418-01569-GBF/02_XaNuocKhongDelay_ATtiny13.hex"
+                                       }
+                                   ]
+                     }
+                 ]
+}

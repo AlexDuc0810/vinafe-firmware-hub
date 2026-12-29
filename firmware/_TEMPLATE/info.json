@@ -1,0 +1,33 @@
+{
+  "code": "MA-HANG-001",
+  "aliases": ["TEN-GOI-KHAC", "MA-CU"],
+  "name": "Tên mạch / Dự án mẫu",
+  "category": "Điều khiển / Cảm biến",
+  "mcu": "ATtiny13A",
+  "package": "SOIC-8",
+  "clock": "1.2 MHz nội",
+  "programmer": "ProgISP (USB ISP V2.0) / USBasp",
+  "version": "v1.0",
+  "updatedAt": "2026-12-29",
+  "fuses": {
+    "low": "0x6A",
+    "high": "0xFF",
+    "ext": "",
+    "note": "Ghi chú Fuse (nếu chip mới dùng mặc định thì ghi rõ)"
+  },
+  "ispPinout": "1:RST | 2:SCK | 3:MISO | 4:MOSI | 5:VCC | 6:GND",
+  "notes": [
+    "Lưu ý 1 khi nạp hoặc cắm jumper trên mạch",
+    "Lưu ý 2 về nguồn cấp hoặc kiểm tra sau khi nạp"
+  ],
+  "tags": ["ATtiny13A", "Relay"],
+  "toolUrl": "",
+  "toolLabel": "",
+  "files": [
+    {
+      "filename": "firmware_v1.hex",
+      "label": "Phiên bản tiêu chuẩn v1.0",
+      "description": "Mô tả chức năng của file .hex/.bin này"
+    }
+  ]
+}

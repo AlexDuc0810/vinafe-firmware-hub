@@ -1,0 +1,9 @@
+{
+  "name": "vinafe-firmware-hub",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Kho luu tru Firmware (.hex/.bin) & Ma Hang noi bo VINA FE",
+  "scripts": {
+    "build": "node scripts/build-catalog.mjs"
+  }
+}

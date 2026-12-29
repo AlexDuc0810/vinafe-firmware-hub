@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VINA FE — ATtiny13A Firmware Studio &amp; Web Flasher</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --card2: #162032;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --primary: #38bdf8;
+    --primary-dark: #0284c7;
+    --green: #22c55e;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding: 20px;
+  }
+  .container { max-width: 1020px; margin: 0 auto; }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 20px;
+  }
+  header h1 { font-size: 1.45rem; color: var(--primary); }
+  header .sub { font-size: 0.88rem; color: var(--muted); }
+  .badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    background: rgba(56, 189, 248, 0.15);
+    color: var(--primary);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+  }
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    padding: 10px 18px;
+    background: var(--card);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.92rem;
+    transition: all 0.15s;
+  }
+  .tab-btn.active {
+    background: var(--primary-dark);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+  .card h2 { font-size: 1.08rem; margin-bottom: 12px; color: #fff; }
+  .card h3 { font-size: 0.95rem; margin-bottom: 8px; color: var(--primary); }
+  .mode-card {
+    background: var(--card2);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .mode-card:hover { border-color: #64748b; }
+  .mode-card.selected {
+    border-color: var(--primary);
+    background: rgba(56, 189, 248, 0.08);
+  }
+  .mode-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+  .mode-desc { font-size: 0.86rem; color: var(--muted); }
+  .field {
+    margin-bottom: 14px;
+  }
+  .field label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.88rem;
+    margin-bottom: 6px;
+    color: #e2e8f0;
+  }
+  .field label .val {
+    color: var(--primary);
+    font-weight: 700;
+    font-family: Consolas, monospace;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+  .hint { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .btn {
+    padding: 11px 18px;
+    border-radius: 10px;
+    border: none;
+    font-weight: 700;
+    font-size: 0.92rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: var(--primary-dark); color: #fff; }
+  .btn-green { background: #16a34a; color: #fff; }
+  .btn-amber { background: #d97706; color: #fff; }
+  .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
+  .sim-box {
+    background: #0b1220;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+  }
+  .sim-status {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .led {
+    width: 16px; height: 16px; border-radius: 50%;
+    display: inline-block;
+    background: #334155;
+    box-shadow: inset 0 0 4px #000;
+    transition: all 0.12s;
+  }
+  .led.on-green { background: var(--green); box-shadow: 0 0 12px var(--green); }
+  .led.on-red { background: var(--red); box-shadow: 0 0 12px var(--red); }
+  .pill {
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    font-size: 0.84rem;
+    font-family: Consolas, monospace;
+  }
+  .hex-preview {
+    background: #020617;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-family: Consolas, 'Courier New', monospace;
+    font-size: 0.8rem;
+    color: #a5f3fc;
+    overflow-x: auto;
+    white-space: pre;
+    max-height: 150px;
+  }
+  .log {
+    background: #020617;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-family: Consolas, monospace;
+    font-size: 0.82rem;
+    color: #cbd5e1;
+    height: 170px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+  }
+  .alert {
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 0.86rem;
+    margin-bottom: 14px;
+    border: 1px solid;
+  }
+  .alert-info { background: rgba(56, 189, 248, 0.1); border-color: rgba(56, 189, 248, 0.35); color: #bae6fd; }
+  .alert-warn { background: rgba(245, 158, 11, 0.1); border-color: rgba(245, 158, 11, 0.35); color: #fde68a; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { color: var(--primary); font-weight: 600; }
+  code {
+    background: rgba(148, 163, 184, 0.15);
+    padding: 2px 6px;
+    border-radius: 5px;
+    font-family: Consolas, monospace;
+    font-size: 0.84em;
+    color: #e2e8f0;
+  }
+  .progress-wrap {
+    height: 10px;
+    background: #0b1220;
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    margin: 10px 0;
+  }
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--primary-dark), var(--green));
+    transition: width 0.15s;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div style="margin-bottom:12px;"><a href="../index.html" style="display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:8px;background:#1e293b;border:1px solid #334155;color:#38bdf8;text-decoration:none;font-size:0.86rem;font-weight:600;">← Quay lại Kho Mã Hàng VINA FE</a></div>
+  <header>
+    <div>
+      <h1>VINA FE — ATtiny13A Firmware Studio &amp; Web Flasher</h1>
+      <div class="sub">Mạch: HP250418 01569 GBF ver 2_1 • MCU: ATtiny13A (1.2 MHz nội • Fuse mặc định 6A/FF)</div>
+    </div>
+    <div>
+      <span class="badge">Flash: 762 / 1024 B (74.4%)</span>
+      <span class="badge">SRAM: 2 / 64 B</span>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('cfg')">1. Chọn Chế Độ &amp; Xuất .HEX</button>
+    <button class="tab-btn" onclick="switchTab('flash')">2. Nạp Chip (ProgISP &amp; WebUSB)</button>
+    <button class="tab-btn" onclick="switchTab('hw')">3. Sơ Đồ Chân &amp; Jumper</button>
+  </div>
+
+  <!-- ==================== TAB 1: CONFIGURATOR ==================== -->
+  <div id="tab-cfg" class="tab-panel active">
+    <div class="grid-2">
+      <div id="card-mode0" class="mode-card selected" onclick="selectMode(0)">
+        <div class="mode-title"><span>1. Bồn Tiểu Nam (Xả 2 lần — Cách A)</span></div>
+        <div class="mode-desc">
+          Có người đứng vào (kích <code>IN</code>) → Đóng relay xả tráng <b>T</b> giây (chỉnh bằng biến trở <code>20K</code>) → Nhả relay chờ người rời đi → Mất tín hiệu <code>IN</code> → Đóng relay xả sạch <b>3×T</b> giây → Nhả relay.
+        </div>
+      </div>
+      <div id="card-mode1" class="mode-card" onclick="selectMode(1)">
+        <div class="mode-title"><span>2. Xả Nước Không Delay (Trực tiếp)</span></div>
+        <div class="mode-desc">
+          Có tín hiệu cảm biến <code>IN</code> → Đóng relay ngay lập tức. Mất tín hiệu <code>IN</code> → Nhả relay ngay. Có lọc nhiễu và tùy chọn tự ngắt chống kẹt cảm biến.
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Tham Số Firmware</h2>
+        <div id="params-mode0">
+          <div class="field">
+            <label><span>Thời gian T tối thiểu (biến trở 20K ở mức min)</span><span class="val" id="v-tmin">1.0 s</span></label>
+            <input type="range" id="in-tmin" min="5" max="50" step="1" value="10" oninput="updateConfig()">
+          </div>
+          <div class="field">
+            <label><span>Thời gian T tối đa (biến trở 20K ở mức max)</span><span class="val" id="v-tmax">5.0 s</span></label>
+            <input type="range" id="in-tmax" min="10" max="150" step="5" value="50" oninput="updateConfig()">
+          </div>
+          <div class="field">
+            <label><span>Hệ số xả lần 2 (khi người rời đi)</span><span class="val" id="v-mult">×3 (3.0s – 15.0s)</span></label>
+            <input type="range" id="in-mult" min="1" max="5" step="1" value="3" oninput="updateConfig()">
+          </div>
+          <div class="field">
+            <label><span>Lọc người đi ngang (tín hiệu phải giữ đủ)</span><span class="val" id="v-detect">0.5 s</span></label>
+            <input type="range" id="in-detect" min="1" max="30" step="1" value="5" oninput="updateConfig()">
+            <div class="hint">Tránh người đi lướt ngang qua làm xả nước vô ích.</div>
+          </div>
+          <div class="field">
+            <label><span>Lọc mất tín hiệu trước xả lần 2</span><span class="val" id="v-leave">0.5 s</span></label>
+            <input type="range" id="in-leave" min="1" max="30" step="1" value="5" oninput="updateConfig()">
+            <div class="hint">Chống nhấp nháy khi người hơi nhúc nhích trong lúc đứng.</div>
+          </div>
+        </div>
+
+        <div id="params-mode1" style="display:none;">
+          <div class="field">
+            <label><span>Thời gian lọc chống nhiễu ngõ vào (Debounce)</span><span class="val" id="v-db">50 ms</span></label>
+            <input type="range" id="in-db" min="1" max="50" step="1" value="5" oninput="updateConfig()">
+          </div>
+          <div class="field">
+            <label><span>Tự ngắt chống kẹt cảm biến (0 = Tắt)</span><span class="val" id="v-maxon">Tắt (mở suốt)</span></label>
+            <input type="range" id="in-maxon" min="0" max="180" step="5" value="0" oninput="updateConfig()">
+            <div class="hint">Nếu đặt &gt; 0s: quá thời gian này van tự ngắt cho tới khi hết che cảm biến.</div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="downloadHex()">⬇ Tải file .HEX (cho ProgISP)</button>
+          <button class="btn btn-outline" onclick="resetDefaults()">↺ Mặc định</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Mô Phỏng Trực Quan Logic Hoạt Động</h2>
+        <div class="sim-box">
+          <div class="field" id="sim-pot-wrap">
+            <label><span>Vặn thử biến trở 20K trên mạch</span><span class="val" id="v-sim-pot">T = 2.0 s (Lần 2 = 6.0 s)</span></label>
+            <input type="range" id="in-sim-pot" min="0" max="255" value="64" oninput="updateSimPot()">
+          </div>
+          <div class="sim-status">
+            <div class="pill">Cảm biến IN: <span class="led" id="led-in"></span> <b id="txt-in">KHÔNG</b></div>
+            <div class="pill">Relay RL1 / D3: <span class="led" id="led-rl"></span> <b id="txt-rl">MỞ (OFF)</b></div>
+          </div>
+          <div class="sim-status">
+            <div class="pill" style="flex:1;">Trạng thái: <b id="txt-state">CHỜ NGƯỜI (IDLE)</b></div>
+            <div class="pill">Đếm ngược: <b id="txt-cd">0.0 s</b></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-green" id="btn-sim-sensor" onmousedown="setSimSensor(true)" onmouseup="setSimSensor(false)" ontouchstart="setSimSensor(true)" ontouchend="setSimSensor(false)">
+              👤 Nhấn giữ: Giả lập CÓ NGƯỜI (IN)
+            </button>
+            <button class="btn btn-outline" id="btn-sim-toggle" onclick="toggleSimSensor()">Bật/Tắt giữ tín hiệu</button>
+          </div>
+          <div class="hint" style="margin-top:8px;">Nhấn giữ (hoặc bấm nút Bật/Tắt) để test thực tế chu trình đóng/mở Relay trước khi nạp chip.</div>
+        </div>
+
+        <h3 style="margin-top:16px;">Dòng Cấu Hình Trong File .HEX (địa chỉ 0x0014)</h3>
+        <div class="hex-preview" id="hex-line-preview"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 2: FLASHING ==================== -->
+  <div id="tab-flash" class="tab-panel">
+    <div class="alert alert-warn">
+      <b>Lưu ý về mạch nạp USB ISP V2.0 (vỏ xanh lá — Thegioiic IC2659):</b><br>
+      Mạch nạp xanh lá mặc định dùng firmware <b>Zhifengsoft HID (03EB:C8B4)</b> chỉ giao tiếp với <b>ProgISP 1.72</b> — trình duyệt WebUSB không thể đọc trực tiếp firmware đóng này.
+      Do đó bạn có <b>2 cách nạp</b> rất gọn bên dưới:
+      <br>• <b>Cách 1 (Khuyên dùng ngay, không cài driver):</b> Bấm <b>Tải file .HEX</b> ở Tab 1 rồi nạp 1-click bằng <b>ProgISP</b> có sẵn trên máy bạn.
+      <br>• <b>Cách 2 (Nạp trực tiếp từ trình duyệt WebUSB):</b> Dùng mạch <b>USBasp chuẩn (16C0:05DC, driver WinUSB)</b> — hoặc nạp lại firmware USBasp cho chính cây USB ISP xanh lá đó.
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Cách 1: Nạp Nhanh Bằng ProgISP 1.72</h2>
+        <ol style="padding-left:18px; font-size:0.88rem; color:#e2e8f0; display:flex; flex-direction:column; gap:8px;">
+          <li><b>Rút jumper <code>PB2</code></b> trên mạch (nếu đang cắm) để không kéo chân SCK xuống GND.</li>
+          <li>Cắm cáp nạp vào hàng 6 chân ISP <code>...</code> trên mạch (đúng thứ tự ở Tab 3).</li>
+          <li>Mở <b>ProgISP</b> → ô <b>Select Chip</b> chọn <b><code>ATtiny13A</code></b> (hoặc <code>ATtiny13</code>).</li>
+          <li>Kiểm tra ô tích góc trên phải: bật <code>Chip Erase</code>, <code>Program Flash</code>, <code>Verify Flash</code>.
+            <br><span style="color:var(--green);"><b>Không cần tích Program Fuse</b> nếu là chip mới (mặc định hãng là 1.2 MHz).</span>
+            <br>Nếu chip cũ từng sửa Fuse, bấm nút <code>...</code> cạnh Fuse nhập: <b>Low = <code>6A</code></b>, <b>High = <code>FF</code></b> rồi tích <code>Program Fuse</code>.
+          </li>
+          <li>Bấm <b>Load Flash</b> → chọn file <code>.hex</code> vừa tải → bấm <b>Auto</b> là xong!</li>
+        </ol>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="downloadHex()">⬇ Tải file .HEX hiện tại</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Cách 2: Nạp Trực Tiếp Qua Trình Duyệt (WebUSB — USBasp)</h2>
+        <div class="alert alert-info" style="margin-bottom:10px;">
+          Hoạt động trên <b>Chrome / Edge</b> với mạch nạp <b>USBasp (VID:16C0 PID:05DC)</b> cài driver <b>WinUSB</b> (bằng Zadig).
+        </div>
+        <div class="btn-row" style="margin-top:0; margin-bottom:10px;">
+          <button class="btn btn-primary" id="btn-usb-connect" onclick="usbConnect()">🔌 Kết nối USBasp</button>
+          <button class="btn btn-green" id="btn-usb-flash" onclick="usbFlash()" disabled>⚡ NẠP CHIP NGAY</button>
+          <button class="btn btn-amber" id="btn-usb-fuse" onclick="usbWriteSafeFuses()" disabled>⚙ Ghi Fuse 6A/FF</button>
+        </div>
+        <div class="progress-wrap"><div class="progress-bar" id="usb-progress"></div></div>
+        <div class="log" id="usb-log">Sẵn sàng. Chọn cấu hình ở Tab 1, sau đó bấm "Kết nối USBasp" (hoặc tải .HEX cho ProgISP).</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 3: HARDWARE ==================== -->
+  <div id="tab-hw" class="tab-panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Sơ Đồ Chân ATtiny13A (U1 — SOIC-8)</h2>
+        <table>
+          <thead><tr><th>Chân</th><th>ATtiny13A</th><th>Mạch GBF ver 2_1</th><th>Chức năng trong code</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td><code>PB5/RST</code></td><td>R1 lên 5V, C4 xuống GND</td><td>Reset / ISP.1</td></tr>
+            <tr><td>2</td><td><code>PB3</code></td><td>R2 → Q1 → RL1 &amp; LED D3</td><td><b>Output Relay</b> (HIGH = Đóng)</td></tr>
+            <tr><td>3</td><td><code>PB4/ADC2</code></td><td>Chân giữa biến trở 20K</td><td><b>ADC chỉnh thời gian T</b></td></tr>
+            <tr><td>4</td><td><code>GND</code></td><td>Mass chung</td><td>GND / ISP.6</td></tr>
+            <tr><td>5</td><td><code>PB0/MOSI</code></td><td>R6 → Jumper NPN/PNP</td><td><b>Đọc chế độ cảm biến</b> (HIGH=NPN, LOW=PNP)</td></tr>
+            <tr><td>6</td><td><code>PB1/MISO</code></td><td>R4 → IN, Zener D1, R5 → PB2</td><td><b>Ngõ vào kích cảm biến IN</b></td></tr>
+            <tr><td>7</td><td><code>PB2/SCK</code></td><td>Header PB2 (GND), R5=10K → PB1</td><td><b>Kéo 10K tự động</b> (HIGH cho NPN, LOW cho PNP)</td></tr>
+            <tr><td>8</td><td><code>VCC</code></td><td>+5V từ U2 (7805)</td><td>VCC / ISP.5</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Hướng Dẫn Cắm Jumper &amp; Cổng Nạp ISP</h2>
+        <table>
+          <thead><tr><th>Jumper / Header</th><th>Cấu hình</th><th>Tác dụng</th></tr></thead>
+          <tbody>
+            <tr><td><code>12V / 5V</code></td><td>Cắm <b>12V</b> hoặc <b>5V</b></td><td>Chọn nguồn cấp ra chân <code>V+</code> của cảm biến</td></tr>
+            <tr><td><code>NPN / PNP</code></td><td>Cắm <b>NPN</b> (trái)</td><td>Cảm biến NPN kích mức thấp (0V) — tự kéo lên 10K</td></tr>
+            <tr><td><code>NPN / PNP</code></td><td>Cắm <b>PNP</b> (phải)</td><td>Cảm biến PNP kích mức cao (+5V/+12V) — tự kéo xuống 10K</td></tr>
+            <tr><td><code>PB2</code></td><td><b>Để trống (không cắm)</b></td><td>Để code tự điều khiển trở <code>R5=10K</code> và không chập chân SCK khi nạp ISP</td></tr>
+          </tbody>
+        </table>
+        <h3 style="margin-top:16px;">Thứ tự 6 chân nạp ISP (hàng chân <code>...</code> ngay trên U1)</h3>
+        <div class="hex-preview" style="color:#fde68a;">Từ trái sang phải (nhìn mặt trên mạch, domino V+ IN GND ở góc trên-trái):
+Pin 1: RESET (PB5)  |  Pin 2: SCK (PB2)  |  Pin 3: MISO (PB1)
+Pin 4: MOSI  (PB0)  |  Pin 5: VCC (+5V)  |  Pin 6: GND</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================================
+ * 1. EMBEDDED COMPILED ATTINY13A BASE FIRMWARE (avr-gcc 7.3.0 -Os)
+ *    Config struct g_cfg is at Flash byte 0x0014:
+ *    [0xA5, 0x5A, 0xF1, 0x13, mode, t_min_ds, t_max_ds, mult,
+ *     detect_ds, leave_ds, debounce_10ms, max_on_sec]
+ * ========================================================================= */
+const BASE_HEX_LINES = [
+  ":100000000FC01CC01BC01AC019C018C05FC016C0EA",
+  ":1000100015C014C0A55AF113000A320305050500E6",
+  ":1000200011241FBECFE9CDBF20E0A0E6B0E001C0A3",
+  ":100030001D92A236B207E1F762D05DC1E1CF24E0A4",
+  ":1000400090E080E0369A3699FECF35B1830F911D4E",
+  ":100050002150C1F796958795969587950895CF93EA",
+  ":10006000DF9384E190E0FC013596C491FC01369663",
+  ":10007000D491DC1708F4DC2FE2DFDC1B682F70E082",
+  ":100080008D2F90E027D181589F4FC90F09F4C1E00F",
+  ":100090008C2F90E06AE070E01DD1DF91CF91089540",
+  ":1000A00080916000882339F0F8948091600010926C",
+  ":1000B000600078940895A895F3CFCF93C82FF0DF10",
+  ":1000C0008C1710F4C81BFBCFCF9108951F920F928D",
+  ":1000D0000FB60F9211248F93809161008F5F8A3049",
+  ":1000E00030F0809160008F5F8093600080E08093AB",
+  ":1000F00061008F910F900FBE0F901F901895C398BD",
+  ":1001000088E087BB18BA82E08FBD83BF85E986BFD0",
+  ":1001100084E089BF82E287B984E886B980E184BB44",
+  ":1001200088E19EE00FB6F894A89581BD0FBE91BD01",
+  ":10013000789484E1C2DF86B3982F9170F92E80FF06",
+  ":100140003CC088B3866088BB81E0B7DFB29B02C049",
+  ":10015000BA9AC29A85E0B1DF72DF24E130E0F9019A",
+  ":100160003496E491E11178C0F9013896E4918E2F2C",
+  ":1001700090E06AE070E0AED06C01F9013996E4914C",
+  ":100180008E2F90E06AE070E0A5D05C01295F3F4FC0",
+  ":10019000F9012491211101C021E0C0E010E000E04C",
+  ":1001A000912C812C622E712C7BDF26B3227091E082",
+  ":1001B000F1100CC069F490E00BC088B3897F88BB54",
+  ":1001C000BA9AC8CFC0E010E000E0EECF2111F3CF23",
+  ":1001D000C23019F1C330A1F1C13081F0C398992325",
+  ":1001E00089F3080F111DC0E00C151D05E8F237DF7B",
+  ":1001F0004C01C39A10E000E0C1E0D6CFC39A90E072",
+  ":100200008815990518F4881A990ACECFC39810E07A",
+  ":1002100000E0912C812CC2E0C7CFC3989111D3CFBD",
+  ":10022000080F111D0A151B0508F4BECF18DFBC010D",
+  ":10023000C30150D04C01C39A10E000E0C3E0B4CF3A",
+  ":10024000C39A90E088159905F0F2C398C0E010E0D9",
+  ":1002500000E0912C812CA8CFF9013A960491255FFA",
+  ":100260003F4FF901C4918C2F90E064E670E032D0EA",
+  ":100270006C01D0E0B12CA12C10E0E12C11DF26B3F1",
+  ":10028000227091E0F11008C049F490E007C09D2F62",
+  ":10029000E92EF4CFDC2FFCCF2111F7CFE91619F0AE",
+  ":1002A000180F101780F010E0992379F0D111EFCFDB",
+  ":1002B000C39ACC2379F3A80EB11CAC14BD0440F34F",
+  ":1002C000C398D92FE5CF9E2DEFCFC398D0E0B12CA6",
+  ":1002D000A12CDECF0024552704C0080E591F880F1B",
+  ":1002E000991F009729F076956795B8F37105B9F7CE",
+  ":0A02F000802D952F0895F894FFCF9C",
+  ":00000001FF"
+];
+
+let cfg = {
+  mode: 0,
+  t_min_ds: 10,
+  t_max_ds: 50,
+  mult: 3,
+  detect_ds: 5,
+  leave_ds: 5,
+  debounce_10ms: 5,
+  max_on_sec: 0
+};
+
+function parseHexToBytes(lines) {
+  const mem = new Uint8Array(1024).fill(0xFF);
+  let maxAddr = 0;
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line.startsWith(':')) continue;
+    const len = parseInt(line.substr(1, 2), 16);
+    const addr = parseInt(line.substr(3, 4), 16);
+    const type = parseInt(line.substr(7, 2), 16);
+    if (type === 0x00) {
+      for (let i = 0; i < len; i++) {
+        mem[addr + i] = parseInt(line.substr(9 + i * 2, 2), 16);
+      }
+      if (addr + len > maxAddr) maxAddr = addr + len;
+    }
+  }
+  return { mem: mem.slice(0, maxAddr), size: maxAddr };
+}
+
+function bytesToHex(bytes) {
+  const lines = [];
+  for (let addr = 0; addr < bytes.length; addr += 16) {
+    const chunkLen = Math.min(16, bytes.length - addr);
+    let sum = chunkLen + ((addr >> 8) & 0xFF) + (addr & 0xFF);
+    let hex = ':' + chunkLen.toString(16).padStart(2, '0')
+                  + addr.toString(16).padStart(4, '0')
+                  + '00';
+    for (let i = 0; i < chunkLen; i++) {
+      const b = bytes[addr + i];
+      sum += b;
+      hex += b.toString(16).padStart(2, '0');
+    }
+    const cks = (-sum) & 0xFF;
+    hex += cks.toString(16).padStart(2, '0');
+    lines.push(hex.toUpperCase());
+  }
+  lines.push(':00000001FF');
+  return lines;
+}
+
+function buildPatchedFirmware() {
+  const parsed = parseHexToBytes(BASE_HEX_LINES);
+  const mem = parsed.mem;
+  // Locate magic A5 5A F1 13
+  let magicPos = -1;
+  for (let i = 0; i <= mem.length - 12; i++) {
+    if (mem[i] === 0xA5 && mem[i+1] === 0x5A && mem[i+2] === 0xF1 && mem[i+3] === 0x13) {
+      magicPos = i;
+      break;
+    }
+  }
+  if (magicPos < 0) throw new Error("Khong tim thay vung cau hinh trong firmware!");
+  mem[magicPos + 4]  = cfg.mode & 0xFF;
+  mem[magicPos + 5]  = cfg.t_min_ds & 0xFF;
+  mem[magicPos + 6]  = cfg.t_max_ds & 0xFF;
+  mem[magicPos + 7]  = cfg.mult & 0xFF;
+  mem[magicPos + 8]  = cfg.detect_ds & 0xFF;
+  mem[magicPos + 9]  = cfg.leave_ds & 0xFF;
+  mem[magicPos + 10] = cfg.debounce_10ms & 0xFF;
+  mem[magicPos + 11] = cfg.max_on_sec & 0xFF;
+  const hexLines = bytesToHex(mem);
+  return { mem, hexLines, magicPos };
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.tab-btn').forEach((b, idx) => {
+    const ids = ['cfg', 'flash', 'hw'];
+    b.classList.toggle('active', ids[idx] === name);
+  });
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+}
+
+function selectMode(m) {
+  cfg.mode = m;
+  document.getElementById('card-mode0').classList.toggle('selected', m === 0);
+  document.getElementById('card-mode1').classList.toggle('selected', m === 1);
+  document.getElementById('params-mode0').style.display = m === 0 ? 'block' : 'none';
+  document.getElementById('params-mode1').style.display = m === 1 ? 'block' : 'none';
+  document.getElementById('sim-pot-wrap').style.display = m === 0 ? 'block' : 'none';
+  resetSim();
+  updateConfig();
+}
+
+function updateConfig() {
+  let tmin = parseInt(document.getElementById('in-tmin').value, 10);
+  let tmax = parseInt(document.getElementById('in-tmax').value, 10);
+  if (tmax < tmin) {
+    tmax = tmin;
+    document.getElementById('in-tmax').value = tmax;
+  }
+  cfg.t_min_ds = tmin;
+  cfg.t_max_ds = tmax;
+  cfg.mult = parseInt(document.getElementById('in-mult').value, 10);
+  cfg.detect_ds = parseInt(document.getElementById('in-detect').value, 10);
+  cfg.leave_ds = parseInt(document.getElementById('in-leave').value, 10);
+  cfg.debounce_10ms = parseInt(document.getElementById('in-db').value, 10);
+  cfg.max_on_sec = parseInt(document.getElementById('in-maxon').value, 10);
+
+  document.getElementById('v-tmin').textContent = (tmin / 10).toFixed(1) + ' s';
+  document.getElementById('v-tmax').textContent = (tmax / 10).toFixed(1) + ' s';
+  document.getElementById('v-mult').textContent = '×' + cfg.mult + ' (' + ((tmin * cfg.mult)/10).toFixed(1) + 's – ' + ((tmax * cfg.mult)/10).toFixed(1) + 's)';
+  document.getElementById('v-detect').textContent = (cfg.detect_ds / 10).toFixed(1) + ' s';
+  document.getElementById('v-leave').textContent = (cfg.leave_ds / 10).toFixed(1) + ' s';
+  document.getElementById('v-db').textContent = (cfg.debounce_10ms * 10) + ' ms';
+  document.getElementById('v-maxon').textContent = cfg.max_on_sec === 0 ? 'Tắt (mở suốt)' : cfg.max_on_sec + ' s';
+
+  updateSimPot();
+  const fw = buildPatchedFirmware();
+  const cfgLine = fw.hexLines[1];
+  document.getElementById('hex-line-preview').textContent =
+    `Line 2 (0x0010): ${cfgLine}\n` +
+    `Mode=${cfg.mode} (${cfg.mode===0?'BonTieuNam':'KhongDelay'}) | T=${(tmin/10).toFixed(1)}..${(tmax/10).toFixed(1)}s | Mult=x${cfg.mult} | Size=${fw.mem.length} bytes`;
+}
+
+function resetDefaults() {
+  document.getElementById('in-tmin').value = 10;
+  document.getElementById('in-tmax').value = 50;
+  document.getElementById('in-mult').value = 3;
+  document.getElementById('in-detect').value = 5;
+  document.getElementById('in-leave').value = 5;
+  document.getElementById('in-db').value = 5;
+  document.getElementById('in-maxon').value = 0;
+  updateConfig();
+}
+
+function downloadHex() {
+  const fw = buildPatchedFirmware();
+  const content = fw.hexLines.join('\r\n') + '\r\n';
+  const blob = new Blob([content], { type: 'text/plain' });
+  const name = cfg.mode === 0
+    ? `BonTieuNam_T${(cfg.t_min_ds/10).toFixed(1)}-${(cfg.t_max_ds/10).toFixed(1)}s_x${cfg.mult}_ATtiny13.hex`
+    : `XaNuocKhongDelay_${cfg.max_on_sec>0?'Max'+cfg.max_on_sec+'s_':''}ATtiny13.hex`;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+/* =========================================================================
+ * 2. LIVE INTERACTIVE SIMULATOR (Mirrors exact ATtiny13 state machine)
+ * ========================================================================= */
+let sim = { sensor: false, state: 0, timerMs: 0, filterMs: 0, relay: false, stable: false, dbMs: 0, onMs: 0, lockout: false };
+
+function getSimPotMs() {
+  const adc = parseInt(document.getElementById('in-sim-pot').value, 10);
+  const span = Math.max(0, cfg.t_max_ds - cfg.t_min_ds);
+  const t_ds = Math.max(1, cfg.t_min_ds + ((adc * span + 127) >> 8));
+  return t_ds * 100;
+}
+
+function updateSimPot() {
+  const tMs = getSimPotMs();
+  document.getElementById('v-sim-pot').textContent =
+    `T = ${(tMs/1000).toFixed(1)} s (Xả lần 2 = ${((tMs * cfg.mult)/1000).toFixed(1)} s)`;
+}
+
+function setSimSensor(v) { sim.sensor = v; renderSim(); }
+function toggleSimSensor() { sim.sensor = !sim.sensor; renderSim(); }
+function resetSim() {
+  sim = { sensor: false, state: 0, timerMs: 0, filterMs: 0, relay: false, stable: false, dbMs: 0, onMs: 0, lockout: false };
+  renderSim();
+}
+
+function renderSim() {
+  document.getElementById('led-in').className = 'led' + (sim.sensor ? ' on-green' : '');
+  document.getElementById('txt-in').textContent = sim.sensor ? 'CÓ NGƯỜI' : 'KHÔNG';
+  document.getElementById('led-rl').className = 'led' + (sim.relay ? ' on-red' : '');
+  document.getElementById('txt-rl').textContent = sim.relay ? 'ĐÓNG (XẢ NƯỚC)' : 'MỞ (TẮT)';
+  let stText = '';
+  if (cfg.mode === 0) {
+    const names = ['CHỜ NGƯỜI (IDLE)', 'XẢ TRÁNG LẦN 1 (T)', 'CHỜ NGƯỜI RỜI ĐI', 'XẢ SẠCH LẦN 2 (×' + cfg.mult + 'T)'];
+    stText = names[sim.state];
+  } else {
+    stText = sim.lockout ? 'ĐÃ TỰ NGẮT CHỐNG TRÀN' : (sim.relay ? 'ĐANG XẢ TRỰC TIẾP' : 'CHỜ TÍN HIỆU');
+  }
+  document.getElementById('txt-state').textContent = stText;
+  document.getElementById('txt-cd').textContent = (sim.timerMs / 1000).toFixed(1) + ' s';
+}
+
+setInterval(() => {
+  const dt = 50;
+  if (cfg.mode === 0) {
+    if (sim.state === 0) {
+      sim.relay = false; sim.timerMs = 0;
+      if (sim.sensor) {
+        sim.filterMs += dt;
+        if (sim.filterMs >= cfg.detect_ds * 100) {
+          sim.filterMs = 0; sim.timerMs = getSimPotMs(); sim.relay = true; sim.state = 1;
+        }
+      } else sim.filterMs = 0;
+    } else if (sim.state === 1) {
+      sim.relay = true;
+      sim.timerMs = Math.max(0, sim.timerMs - dt);
+      if (sim.timerMs === 0) { sim.relay = false; sim.filterMs = 0; sim.state = 2; }
+    } else if (sim.state === 2) {
+      sim.relay = false;
+      if (!sim.sensor) {
+        sim.filterMs += dt;
+        if (sim.filterMs >= cfg.leave_ds * 100) {
+          sim.filterMs = 0; sim.timerMs = getSimPotMs() * cfg.mult; sim.relay = true; sim.state = 3;
+        }
+      } else sim.filterMs = 0;
+    } else if (sim.state === 3) {
+      sim.relay = true;
+      sim.timerMs = Math.max(0, sim.timerMs - dt);
+      if (sim.timerMs === 0) { sim.relay = false; sim.filterMs = 0; sim.state = 0; }
+    }
+  } else {
+    if (sim.sensor !== sim.stable) {
+      sim.dbMs += dt;
+      if (sim.dbMs >= cfg.debounce_10ms * 10) { sim.stable = sim.sensor; sim.dbMs = 0; }
+    } else sim.dbMs = 0;
+    if (sim.stable) {
+      if (!sim.lockout) {
+        sim.relay = true;
+        if (cfg.max_on_sec > 0) {
+          sim.onMs += dt;
+          sim.timerMs = Math.max(0, cfg.max_on_sec * 1000 - sim.onMs);
+          if (sim.onMs >= cfg.max_on_sec * 1000) { sim.relay = false; sim.lockout = true; }
+        } else sim.timerMs = 0;
+      }
+    } else {
+      sim.relay = false; sim.onMs = 0; sim.timerMs = 0; sim.lockout = false;
+    }
+  }
+  renderSim();
+}, 50);
+
+/* =========================================================================
+ * 3. WEBUSB USBASP PROGRAMMER (Standard Thomas Fischl Protocol 16C0:05DC)
+ * ========================================================================= */
+const USBASP = {
+  VID: 0x16C0, PID: 0x05DC,
+  FUNC_CONNECT: 1,
+  FUNC_DISCONNECT: 2,
+  FUNC_TRANSMIT: 3,
+  FUNC_READFLASH: 4,
+  FUNC_ENABLEPROG: 5,
+  FUNC_WRITEFLASH: 6,
+  FUNC_SETISPSCK: 10,
+  BLOCKFLAG_FIRST: 1,
+  BLOCKFLAG_LAST: 2,
+  SCK_93KHZ: 7
+};
+
+let usbDev = null;
+
+function ulog(msg) {
+  const el = document.getElementById('usb-log');
+  el.textContent += '\n' + msg;
+  el.scrollTop = el.scrollHeight;
+}
+function setProg(pct) {
+  document.getElementById('usb-progress').style.width = Math.min(100, Math.max(0, pct)) + '%';
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+async function usbaspIn(req, val, idx, len) {
+  const res = await usbDev.controlTransferIn({
+    requestType: 'vendor', recipient: 'device', request: req, value: val, index: idx
+  }, len);
+  if (res.status !== 'ok') throw new Error('USB IN error: ' + res.status);
+  return new Uint8Array(res.data.buffer);
+}
+
+async function usbaspOut(req, val, idx, data) {
+  const res = await usbDev.controlTransferOut({
+    requestType: 'vendor', recipient: 'device', request: req, value: val, index: idx
+  }, data);
+  if (res.status !== 'ok') throw new Error('USB OUT error: ' + res.status);
+}
+
+async function ispTransmit(b0, b1, b2, b3) {
+  return await usbaspIn(USBASP.FUNC_TRANSMIT, (b1 << 8) | b0, (b3 << 8) | b2, 4);
+}
+
+async function enterIspMode() {
+  try { await usbaspIn(USBASP.FUNC_SETISPSCK, USBASP.SCK_93KHZ, 0, 1); } catch (_) {}
+  await usbaspIn(USBASP.FUNC_CONNECT, 0, 0, 0);
+  await sleep(30);
+  const en = await usbaspIn(USBASP.FUNC_ENABLEPROG, 0, 0, 1);
+  if (en[0] !== 0) throw new Error('Khong vao duoc che do ISP! Kiem tra day nap & rut jumper PB2.');
+  const s0 = (await ispTransmit(0x30, 0x00, 0x00, 0x00))[3];
+  const s1 = (await ispTransmit(0x30, 0x00, 0x01, 0x00))[3];
+  const s2 = (await ispTransmit(0x30, 0x00, 0x02, 0x00))[3];
+  const sig = [s0, s1, s2].map(x => x.toString(16).padStart(2, '0').toUpperCase()).join(' ');
+  ulog('Chip Signature: ' + sig);
+  if (s0 !== 0x1E || s1 !== 0x90 || s2 !== 0x07) {
+    throw new Error('Sai chip! Can ATtiny13/13A (1E 90 07), doc duoc: ' + sig);
+  }
+}
+
+async function leaveIspMode() {
+  try { await usbaspIn(USBASP.FUNC_DISCONNECT, 0, 0, 0); } catch (_) {}
+}
+
+async function usbConnect() {
+  if (!navigator.usb) {
+    ulog('❌ Trinh duyet khong ho tro WebUSB (hay dung Chrome/Edge qua HTTPS hoac localhost).');
+    return;
+  }
+  try {
+    usbDev = await navigator.usb.requestDevice({ filters: [{ vendorId: USBASP.VID, productId: USBASP.PID }] });
+    await usbDev.open();
+    if (usbDev.configuration === null) await usbDev.selectConfiguration(1);
+    await usbDev.claimInterface(0);
+    ulog('✅ Da ket noi USBasp: ' + (usbDev.productName || 'USBasp'));
+    document.getElementById('btn-usb-flash').disabled = false;
+    document.getElementById('btn-usb-fuse').disabled = false;
+  } catch (e) {
+    ulog('❌ Khong ket noi duoc: ' + e.message);
+  }
+}
+
+async function usbFlash() {
+  if (!usbDev) return;
+  setProg(5);
+  try {
+    const fw = buildPatchedFirmware();
+    const pageSize = 32;
+    const paddedLen = Math.ceil(fw.mem.length / pageSize) * pageSize;
+    const buf = new Uint8Array(paddedLen).fill(0xFF);
+    buf.set(fw.mem);
+
+    ulog('--- Bat dau nap ATtiny13A (' + fw.mem.length + ' bytes) ---');
+    await enterIspMode();
+    setProg(15);
+
+    ulog('Xoa chip (Chip Erase)...');
+    await ispTransmit(0xAC, 0x80, 0x00, 0x00);
+    await sleep(25);
+    setProg(25);
+
+    ulog('Dang ghi Flash...');
+    for (let addr = 0; addr < buf.length; addr += pageSize) {
+      const chunk = buf.slice(addr, addr + pageSize);
+      const flags = USBASP.BLOCKFLAG_FIRST | USBASP.BLOCKFLAG_LAST;
+      await usbaspOut(USBASP.FUNC_WRITEFLASH, addr, (flags << 8) | pageSize, chunk);
+      await sleep(8);
+      setProg(25 + Math.round((addr / buf.length) * 45));
+    }
+
+    ulog('Dang kiem tra lai (Verify Flash)...');
+    for (let addr = 0; addr < fw.mem.length; addr += pageSize) {
+      const len = Math.min(pageSize, fw.mem.length - addr);
+      const readBack = await usbaspIn(USBASP.FUNC_READFLASH, addr, 0, len);
+      for (let i = 0; i < len; i++) {
+        if (readBack[i] !== fw.mem[addr + i]) {
+          throw new Error(`Loi Verify tai 0x${(addr+i).toString(16)}: ghi 0x${fw.mem[addr+i].toString(16)} nhung doc 0x${readBack[i].toString(16)}`);
+        }
+      }
+      setProg(70 + Math.round((addr / fw.mem.length) * 28));
+    }
+    setProg(100);
+    ulog('✅ NAP VA VERIFY THANH CONG 100%! (' + (cfg.mode===0?'Bon Tieu Nam':'Xa Khong Delay') + ')');
+  } catch (e) {
+    ulog('❌ LOI NAP: ' + e.message);
+  } finally {
+    await leaveIspMode();
+  }
+}
+
+async function usbWriteSafeFuses() {
+  if (!usbDev) return;
+  try {
+    ulog('--- Ghi Fuse an toan ATtiny13A (LFUSE=0x6A, HFUSE=0xFF) ---');
+    await enterIspMode();
+    await ispTransmit(0xAC, 0xA0, 0x00, 0x6A);
+    await sleep(10);
+    await ispTransmit(0xAC, 0xA8, 0x00, 0xFF);
+    await sleep(10);
+    const lf = (await ispTransmit(0x50, 0x00, 0x00, 0x00))[3];
+    const hf = (await ispTransmit(0x58, 0x08, 0x00, 0x00))[3];
+    ulog(`✅ Fuse sau khi ghi: Low=0x${lf.toString(16).toUpperCase()}, High=0x${hf.toString(16).toUpperCase()}`);
+  } catch (e) {
+    ulog('❌ LOI GHI FUSE: ' + e.message);
+  } finally {
+    await leaveIspMode();
+  }
+}
+
+// Initialize UI
+updateConfig();
+</script>
+</body>
+</html>
