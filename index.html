@@ -592,6 +592,32 @@
   </div>
 </div>
 
+<!-- MODAL: SỬA TÊN / MÃ HÀNG -->
+<div class="modal-bg" id="modal-edit" onclick="if(event.target===this) closeModal('modal-edit')">
+  <div class="modal">
+    <div class="modal-top">
+      <h2>Chỉnh sửa Mã Hàng &amp; Tên Sản Phẩm</h2>
+      <button class="modal-close" onclick="closeModal('modal-edit')">&times;</button>
+    </div>
+    <div class="form-2col">
+      <div class="fgroup"><label>Mã Hàng do bạn đặt *</label><input id="e-code" oninput="updateEditPreview()"></div>
+      <div class="fgroup"><label>Phiên bản</label><input id="e-ver" oninput="updateEditPreview()"></div>
+    </div>
+    <div class="fgroup"><label>Tên sản phẩm / Mạch *</label><input id="e-name" oninput="updateEditPreview()"></div>
+    <div class="form-2col">
+      <div class="fgroup"><label>Mã gọi khác / từ khóa (cách dấu phẩy)</label><input id="e-aliases" oninput="updateEditPreview()"></div>
+      <div class="fgroup"><label>Nhóm sản phẩm</label><input id="e-cat" oninput="updateEditPreview()"></div>
+    </div>
+    <div class="code-preview" id="edit-pre"></div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <button class="btn btn-green" onclick="saveEditLocal()">💾 Lưu ngay (xem trực tiếp)</button>
+      <button class="btn btn-primary" onclick="copyAndOpenGitHubEdit()">📋 Copy JSON &amp; Mở GitHub để lưu vĩnh viễn</button>
+      <button class="btn btn-ghost" onclick="downloadEditJson()">⬇ Tải info.json</button>
+      <button class="btn btn-ghost" onclick="resetEditLocal()">↺ Bỏ sửa tạm</button>
+    </div>
+  </div>
+</div>
+
 <!-- MODAL: HƯỚNG DẪN -->
 <div class="modal-bg" id="modal-help" onclick="if(event.target===this) closeModal('modal-help')">
   <div class="modal">
@@ -633,12 +659,31 @@ const MCU_PRESETS = {
   'PIC16F887':   { clock:'8 MHz nội',                prog:'PICkit3 / PICkit2',               flow:'',     fhigh:'',     fnote:'Config bits nằm sẵn trong file .hex', isp:'1:MCLR | 2:VDD | 3:GND | 4:PGD | 5:PGC' }
 };
 
+const GITHUB_REPO = 'AlexDuc0810/vinafe-firmware-hub';
+const LOCAL_OVERRIDES_KEY = 'vinafe_sku_overrides_v1';
 let CATALOG = { projects: [], projectCount: 0, fileCount: 0, generatedAt: '' };
 let selectedMcu = 'ALL';
 let activeIdx = 0;
 let activeTab = 'custom'; // 'custom' | 'files' | 'guide'
 const customState = {};
 const baseCache = {};
+
+function getOverrides() {
+  try { return JSON.parse(localStorage.getItem(LOCAL_OVERRIDES_KEY) || '{}'); } catch (_) { return {}; }
+}
+function applyOverrides(projects) {
+  const ov = getOverrides();
+  projects.forEach(p => {
+    const o = ov[p.folder];
+    if (o) {
+      if (o.code) p.code = o.code;
+      if (o.name) p.name = o.name;
+      if (o.version) p.version = o.version;
+      if (o.category !== undefined) p.category = o.category;
+      if (Array.isArray(o.aliases)) p.aliases = o.aliases;
+    }
+  });
+}
 
 const norm = s => (s || '').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
 const esc = s => (s || '').toString().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -666,6 +711,7 @@ async function init() {
     const res = await fetch('catalog.json?v=' + Date.now());
     if (!res.ok) throw new Error('HTTP ' + res.status);
     CATALOG = await res.json();
+    applyOverrides(CATALOG.projects);
     CATALOG.projects.forEach((p, idx) => {
       if (p.patchConfig && p.patchConfig.params) {
         customState[idx] = {};
@@ -771,12 +817,14 @@ function formatVal(pr, raw) {
 }
 
 function buildSummary(proj, st) {
-  if (st.mode !== undefined && st.t_min_ds !== undefined) {
-    if (Number(st.mode) === 0) {
+  if (st.t_min_ds !== undefined && st.t_max_ds !== undefined && st.mult !== undefined) {
+    if (st.mode === undefined || Number(st.mode) === 0) {
       const a1 = (st.t_min_ds * 0.1).toFixed(1), a2 = (st.t_max_ds * 0.1).toFixed(1);
       const b1 = (st.t_min_ds * st.mult * 0.1).toFixed(1), b2 = (st.t_max_ds * st.mult * 0.1).toFixed(1);
       return `Xả tráng lần 1: ${a1}s – ${a2}s  →  Xả sạch lần 2 (×${st.mult}): ${b1}s – ${b2}s`;
     }
+  }
+  if (st.debounce_10ms !== undefined) {
     return `Xả trực tiếp theo cảm biến  •  Lọc nhiễu: ${st.debounce_10ms * 10} ms  •  Chống kẹt: ${Number(st.max_on_sec) === 0 ? 'Tắt' : st.max_on_sec + 's'}`;
   }
   return proj.patchConfig.params.map(pr => `${pr.label}: ${formatVal(pr, st[pr.key])}`).join(' • ');
@@ -891,6 +939,9 @@ function renderDetail() {
           ${p.clock ? `<span>Xung: <b style="color:#e2e8f0;">${esc(p.clock)}</b></span>` : ''}
           <span>Phiên bản: <b style="color:#e2e8f0;">${esc(p.version)}</b></span>
         </div>
+      </div>
+      <div>
+        <button class="btn btn-ghost btn-sm" onclick="openEditModal()">✏ Sửa tên / mã</button>
       </div>
     </div>
 
@@ -1012,10 +1063,10 @@ async function downloadPatched() {
       ? new Blob([toHexLines(mem).join('\r\n') + '\r\n'], { type: 'text/plain' })
       : new Blob([mem], { type: 'application/octet-stream' });
     let tag = 'custom';
-    if (st.mode !== undefined && st.t_min_ds !== undefined) {
-      tag = Number(st.mode) === 0
-        ? `BonTieuNam_T${(st.t_min_ds*0.1).toFixed(1)}-${(st.t_max_ds*0.1).toFixed(1)}s_x${st.mult}`
-        : `XaKhongDelay${st.max_on_sec>0?'_Max'+st.max_on_sec+'s':''}`;
+    if (st.t_min_ds !== undefined && st.t_max_ds !== undefined && (st.mode === undefined || Number(st.mode) === 0)) {
+      tag = `T${(st.t_min_ds*0.1).toFixed(1)}-${(st.t_max_ds*0.1).toFixed(1)}s_x${st.mult}`;
+    } else if (st.debounce_10ms !== undefined) {
+      tag = `DB${st.debounce_10ms*10}ms${st.max_on_sec>0?'_Max'+st.max_on_sec+'s':''}`;
     }
     const fname = `${p.code}_${tag}.${isHex?'hex':'bin'}`;
     const a = document.createElement('a');
@@ -1129,11 +1180,90 @@ function downloadGen() {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'info.json'; a.click(); URL.revokeObjectURL(a.href);
 }
 
+/* ===== INLINE EDIT SKU / NAME ===== */
+function openEditModal() {
+  const p = CATALOG.projects[activeIdx];
+  if (!p) return;
+  document.getElementById('e-code').value = p.code || '';
+  document.getElementById('e-ver').value = p.version || 'v1.0';
+  document.getElementById('e-name').value = p.name || '';
+  document.getElementById('e-aliases').value = (p.aliases || []).join(', ');
+  document.getElementById('e-cat').value = p.category || '';
+  updateEditPreview();
+  openModal('modal-edit');
+}
+
+function buildEditedInfoJson() {
+  const p = CATALOG.projects[activeIdx];
+  const obj = {
+    code: document.getElementById('e-code').value.trim() || p.code,
+    aliases: document.getElementById('e-aliases').value.split(',').map(x => x.trim()).filter(Boolean),
+    name: document.getElementById('e-name').value.trim() || p.name,
+    category: document.getElementById('e-cat').value.trim(),
+    mcu: p.mcu,
+    package: p.package || '',
+    clock: p.clock || '',
+    programmer: p.programmer || '',
+    version: document.getElementById('e-ver').value.trim() || p.version,
+    updatedAt: new Date().toISOString().slice(0, 10),
+    fuses: p.fuses || null,
+    ispPinout: p.ispPinout || '',
+    notes: p.notes || [],
+    tags: p.tags || [],
+    toolUrl: p.toolUrl || '',
+    toolLabel: p.toolLabel || '',
+    patchConfig: p.patchConfig || null,
+    files: (p.files || []).map(f => ({ filename: f.filename, label: f.label, description: f.description || '' }))
+  };
+  return obj;
+}
+
+function updateEditPreview() {
+  document.getElementById('edit-pre').textContent = JSON.stringify(buildEditedInfoJson(), null, 2);
+}
+
+function saveEditLocal() {
+  const p = CATALOG.projects[activeIdx];
+  const edited = buildEditedInfoJson();
+  const ov = getOverrides();
+  ov[p.folder] = { code: edited.code, name: edited.name, version: edited.version, category: edited.category, aliases: edited.aliases };
+  localStorage.setItem(LOCAL_OVERRIDES_KEY, JSON.stringify(ov));
+  p.code = edited.code; p.name = edited.name; p.version = edited.version; p.category = edited.category; p.aliases = edited.aliases;
+  renderSidebar();
+  closeModal('modal-edit');
+  showToast('Đã cập nhật tên/mã hàng!');
+}
+
+function resetEditLocal() {
+  const p = CATALOG.projects[activeIdx];
+  const ov = getOverrides();
+  delete ov[p.folder];
+  localStorage.setItem(LOCAL_OVERRIDES_KEY, JSON.stringify(ov));
+  closeModal('modal-edit');
+  init();
+  showToast('Đã khôi phục theo GitHub');
+}
+
+function downloadEditJson() {
+  const txt = JSON.stringify(buildEditedInfoJson(), null, 2) + '\n';
+  const blob = new Blob([txt], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'info.json'; a.click(); URL.revokeObjectURL(a.href);
+}
+
+function copyAndOpenGitHubEdit() {
+  const p = CATALOG.projects[activeIdx];
+  const txt = JSON.stringify(buildEditedInfoJson(), null, 2) + '\n';
+  navigator.clipboard.writeText(txt).then(() => {
+    showToast('Đã copy info.json — dán đè rồi Commit trên GitHub!');
+    window.open(`https://github.com/${GITHUB_REPO}/edit/main/firmware/${encodeURIComponent(p.folder)}/info.json`, '_blank');
+  });
+}
+
 document.addEventListener('keydown', e => {
   if (e.key === '/' && !['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)) {
     e.preventDefault(); document.getElementById('search-input').focus();
   }
-  if (e.key === 'Escape') { closeModal('modal-new'); closeModal('modal-help'); }
+  if (e.key === 'Escape') { closeModal('modal-new'); closeModal('modal-help'); closeModal('modal-edit'); }
 });
 
 init();

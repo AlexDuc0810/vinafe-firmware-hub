@@ -1,18 +1,18 @@
 {
-    "generatedAt":  "2026-12-29T07:34:51Z",
-    "projectCount":  1,
+    "generatedAt":  "2026-12-29T07:50:16Z",
+    "projectCount":  2,
     "fileCount":  2,
     "projects":  [
                      {
-                         "folder":  "HP250418-01569-GBF",
-                         "code":  "HP250418-01569-GBF",
+                         "folder":  "BTN-ATTINY13-V21",
+                         "code":  "BTN-ATTINY13-V21",
                          "aliases":  [
+                                         "HP250418-01569-GBF",
                                          "01569",
-                                         "GBF-V2.1",
-                                         "ATTINY13-TRE-1-5S"
+                                         "BON-TIEU-NAM"
                                      ],
-                         "name":  "Mạch Tạo Trễ Cảm Biến Bồn Tiểu Nam / Xả Nước (GBF ver 2_1)",
-                         "category":  "Thiết bị vệ sinh / Cảm biến",
+                         "name":  "Mạch Xả Bồn Tiểu Nam — Cách A (GBF ver 2_1)",
+                         "category":  "Thiết bị vệ sinh",
                          "mcu":  "ATtiny13A",
                          "package":  "SOIC-8",
                          "clock":  "1.2 MHz nội (9.6MHz / 8)",
@@ -27,21 +27,20 @@
                                    },
                          "ispPinout":  "1:RST(PB5) | 2:SCK(PB2) | 3:MISO(PB1) | 4:MOSI(PB0) | 5:VCC(+5V) | 6:GND",
                          "notes":  [
-                                       "Rút jumper PB2 khi nạp ISP và để trống PB2 khi chạy bình thường (code tự điều khiển trở R5 = 10K kéo lên cho NPN / kéo xuống cho PNP).",
-                                       "Jumper NPN (trái): dùng cảm biến NPN kích mức thấp (0V). Jumper PNP (phải): dùng cảm biến PNP kích mức cao (+5V/+12V).",
-                                       "Jumper 12V / 5V: chọn điện áp cấp ra chân V+ trên domino cảm biến.",
-                                       "Có Watchdog 1s chống treo MCU khi van điện từ đóng ngắt gây nhiễu."
+                                       "Đứng vào (lọc 0.5s) → Đóng relay xả tráng T (chỉnh bằng biến trở 20K) → Nhả relay chờ rời đi → Mất tín hiệu (0.5s) → Đóng relay xả sạch 3×T.",
+                                       "Rút jumper PB2 khi nạp ISP và để trống PB2 khi chạy bình thường (code tự điều khiển trở R5 = 10K).",
+                                       "Jumper NPN (trái): cảm biến kích mức thấp 0V. Jumper PNP (phải): cảm biến kích mức cao +5V/+12V.",
+                                       "Jumper 12V / 5V: chọn điện áp cấp ra chân V+ trên domino cảm biến."
                                    ],
                          "tags":  [
                                       "ATtiny13A",
                                       "Bồn tiểu nam",
-                                      "Xả nước",
                                       "Relay 5V",
                                       "NPN/PNP",
                                       "VINA FE"
                                   ],
                          "toolUrl":  "tools/attiny13-gbf.html",
-                         "toolLabel":  "🧪 Mở trình mô phỏng chi tiết",
+                         "toolLabel":  "🧪 Mô phỏng",
                          "patchConfig":  {
                                              "baseFile":  "01_BonTieuNam_ATtiny13.hex",
                                              "magicHex":  "A55AF113",
@@ -53,23 +52,6 @@
                                                            },
                                              "params":  [
                                                             {
-                                                                "key":  "mode",
-                                                                "offset":  4,
-                                                                "type":  "select",
-                                                                "label":  "Chế độ hoạt động",
-                                                                "default":  0,
-                                                                "options":  [
-                                                                                {
-                                                                                    "value":  0,
-                                                                                    "label":  "0 — Bồn Tiểu Nam (Xả 2 lần — Cách A)"
-                                                                                },
-                                                                                {
-                                                                                    "value":  1,
-                                                                                    "label":  "1 — Xả nước không delay (Trực tiếp)"
-                                                                                }
-                                                                            ]
-                                                            },
-                                                            {
                                                                 "key":  "t_min_ds",
                                                                 "offset":  5,
                                                                 "type":  "range",
@@ -80,10 +62,7 @@
                                                                 "scale":  0.1,
                                                                 "decimals":  1,
                                                                 "unit":  "s",
-                                                                "default":  10,
-                                                                "showWhen":  {
-                                                                                 "mode":  0
-                                                                             }
+                                                                "default":  10
                                                             },
                                                             {
                                                                 "key":  "t_max_ds",
@@ -96,10 +75,7 @@
                                                                 "scale":  0.1,
                                                                 "decimals":  1,
                                                                 "unit":  "s",
-                                                                "default":  50,
-                                                                "showWhen":  {
-                                                                                 "mode":  0
-                                                                             }
+                                                                "default":  50
                                                             },
                                                             {
                                                                 "key":  "mult",
@@ -112,10 +88,7 @@
                                                                 "scale":  1,
                                                                 "decimals":  0,
                                                                 "unit":  "×T",
-                                                                "default":  3,
-                                                                "showWhen":  {
-                                                                                 "mode":  0
-                                                                             }
+                                                                "default":  3
                                                             },
                                                             {
                                                                 "key":  "detect_ds",
@@ -128,10 +101,7 @@
                                                                 "scale":  0.1,
                                                                 "decimals":  1,
                                                                 "unit":  "s",
-                                                                "default":  5,
-                                                                "showWhen":  {
-                                                                                 "mode":  0
-                                                                             }
+                                                                "default":  5
                                                             },
                                                             {
                                                                 "key":  "leave_ds",
@@ -144,11 +114,70 @@
                                                                 "scale":  0.1,
                                                                 "decimals":  1,
                                                                 "unit":  "s",
-                                                                "default":  5,
-                                                                "showWhen":  {
-                                                                                 "mode":  0
-                                                                             }
-                                                            },
+                                                                "default":  5
+                                                            }
+                                                        ]
+                                         },
+                         "files":  [
+                                       {
+                                           "filename":  "01_BonTieuNam_ATtiny13.hex",
+                                           "label":  "Bản chuẩn — Bồn Tiểu Nam (T = 1–5s, xả lần 2 = 3×T)",
+                                           "description":  "Đứng vào xả tráng T (1–5s theo biến trở 20K), rời đi xả sạch 3×T (3–15s).",
+                                           "ext":  "HEX",
+                                           "fileSize":  2161,
+                                           "flashBytes":  762,
+                                           "url":  "firmware/BTN-ATTINY13-V21/01_BonTieuNam_ATtiny13.hex"
+                                       }
+                                   ]
+                     },
+                     {
+                         "folder":  "XND-ATTINY13-V21",
+                         "code":  "XND-ATTINY13-V21",
+                         "aliases":  [
+                                         "HP250418-01569-GBF",
+                                         "01569",
+                                         "XA-KHONG-DELAY"
+                                     ],
+                         "name":  "Mạch Xả Nước Không Delay — Trực Tiếp (GBF ver 2_1)",
+                         "category":  "Thiết bị vệ sinh",
+                         "mcu":  "ATtiny13A",
+                         "package":  "SOIC-8",
+                         "clock":  "1.2 MHz nội (9.6MHz / 8)",
+                         "programmer":  "ProgISP (USB ISP V2.0) / USBasp",
+                         "version":  "v2.1",
+                         "updatedAt":  "2026-12-29",
+                         "fuses":  {
+                                       "low":  "0x6A",
+                                       "high":  "0xFF",
+                                       "ext":  "",
+                                       "note":  "Đúng Fuse mặc định nhà máy ATtiny13A — chip mới KHÔNG cần tích Program Fuse!"
+                                   },
+                         "ispPinout":  "1:RST(PB5) | 2:SCK(PB2) | 3:MISO(PB1) | 4:MOSI(PB0) | 5:VCC(+5V) | 6:GND",
+                         "notes":  [
+                                       "Có tín hiệu cảm biến IN → Đóng relay ngay; mất tín hiệu IN → Nhả relay ngay (lọc chống nhiễu mặc định 50ms).",
+                                       "Rút jumper PB2 khi nạp ISP và để trống PB2 khi chạy bình thường (code tự điều khiển trở R5 = 10K).",
+                                       "Jumper NPN (trái): cảm biến kích mức thấp 0V. Jumper PNP (phải): cảm biến kích mức cao +5V/+12V.",
+                                       "Jumper 12V / 5V: chọn điện áp cấp ra chân V+ trên domino cảm biến."
+                                   ],
+                         "tags":  [
+                                      "ATtiny13A",
+                                      "Xả nước không delay",
+                                      "Relay 5V",
+                                      "NPN/PNP",
+                                      "VINA FE"
+                                  ],
+                         "toolUrl":  "",
+                         "toolLabel":  "",
+                         "patchConfig":  {
+                                             "baseFile":  "02_XaNuocKhongDelay_ATtiny13.hex",
+                                             "magicHex":  "A55AF113",
+                                             "avrWebUsb":  {
+                                                               "signature":  "1E9007",
+                                                               "pageSize":  32,
+                                                               "lfuse":  "6A",
+                                                               "hfuse":  "FF"
+                                                           },
+                                             "params":  [
                                                             {
                                                                 "key":  "debounce_10ms",
                                                                 "offset":  10,
@@ -160,10 +189,7 @@
                                                                 "scale":  10,
                                                                 "decimals":  0,
                                                                 "unit":  "ms",
-                                                                "default":  5,
-                                                                "showWhen":  {
-                                                                                 "mode":  1
-                                                                             }
+                                                                "default":  5
                                                             },
                                                             {
                                                                 "key":  "max_on_sec",
@@ -176,31 +202,19 @@
                                                                 "scale":  1,
                                                                 "decimals":  0,
                                                                 "unit":  "s",
-                                                                "default":  0,
-                                                                "showWhen":  {
-                                                                                 "mode":  1
-                                                                             }
+                                                                "default":  0
                                                             }
                                                         ]
                                          },
                          "files":  [
                                        {
-                                           "filename":  "01_BonTieuNam_ATtiny13.hex",
-                                           "label":  "Chế độ 1 — Bồn Tiểu Nam (Mặc định T = 1–5s, ×3)",
-                                           "description":  "Đứng vào (lọc 0.5s) → Đóng relay xả tráng T (1–5s theo biến trở 20K) → Nhả relay → Rời đi (0.5s) → Đóng xả sạch 3×T (3–15s).",
-                                           "ext":  "HEX",
-                                           "fileSize":  2161,
-                                           "flashBytes":  762,
-                                           "url":  "firmware/HP250418-01569-GBF/01_BonTieuNam_ATtiny13.hex"
-                                       },
-                                       {
                                            "filename":  "02_XaNuocKhongDelay_ATtiny13.hex",
-                                           "label":  "Chế độ 2 — Xả Nước Không Delay (Mặc định lọc 50ms)",
-                                           "description":  "Có tín hiệu cảm biến IN → Đóng relay ngay; mất tín hiệu IN → Nhả relay ngay.",
+                                           "label":  "Bản chuẩn — Xả Nước Không Delay (Lọc 50ms)",
+                                           "description":  "Có tín hiệu cảm biến IN đóng relay ngay, mất tín hiệu nhả ngay.",
                                            "ext":  "HEX",
                                            "fileSize":  2161,
                                            "flashBytes":  762,
-                                           "url":  "firmware/HP250418-01569-GBF/02_XaNuocKhongDelay_ATtiny13.hex"
+                                           "url":  "firmware/XND-ATTINY13-V21/02_XaNuocKhongDelay_ATtiny13.hex"
                                        }
                                    ]
                      }

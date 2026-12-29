@@ -1,0 +1,112 @@
+{
+  "code": "BTN-ATTINY13-V21",
+  "aliases": ["HP250418-01569-GBF", "01569", "BON-TIEU-NAM"],
+  "name": "Mạch Xả Bồn Tiểu Nam — Cách A (GBF ver 2_1)",
+  "category": "Thiết bị vệ sinh",
+  "mcu": "ATtiny13A",
+  "package": "SOIC-8",
+  "clock": "1.2 MHz nội (9.6MHz / 8)",
+  "programmer": "ProgISP (USB ISP V2.0) / USBasp",
+  "version": "v2.1",
+  "updatedAt": "2026-12-29",
+  "fuses": {
+    "low": "0x6A",
+    "high": "0xFF",
+    "ext": "",
+    "note": "Đúng Fuse mặc định nhà máy ATtiny13A — chip mới KHÔNG cần tích Program Fuse!"
+  },
+  "ispPinout": "1:RST(PB5) | 2:SCK(PB2) | 3:MISO(PB1) | 4:MOSI(PB0) | 5:VCC(+5V) | 6:GND",
+  "notes": [
+    "Đứng vào (lọc 0.5s) → Đóng relay xả tráng T (chỉnh bằng biến trở 20K) → Nhả relay chờ rời đi → Mất tín hiệu (0.5s) → Đóng relay xả sạch 3×T.",
+    "Rút jumper PB2 khi nạp ISP và để trống PB2 khi chạy bình thường (code tự điều khiển trở R5 = 10K).",
+    "Jumper NPN (trái): cảm biến kích mức thấp 0V. Jumper PNP (phải): cảm biến kích mức cao +5V/+12V.",
+    "Jumper 12V / 5V: chọn điện áp cấp ra chân V+ trên domino cảm biến."
+  ],
+  "tags": ["ATtiny13A", "Bồn tiểu nam", "Relay 5V", "NPN/PNP", "VINA FE"],
+  "toolUrl": "tools/attiny13-gbf.html",
+  "toolLabel": "🧪 Mô phỏng",
+  "patchConfig": {
+    "baseFile": "01_BonTieuNam_ATtiny13.hex",
+    "magicHex": "A55AF113",
+    "avrWebUsb": {
+      "signature": "1E9007",
+      "pageSize": 32,
+      "lfuse": "6A",
+      "hfuse": "FF"
+    },
+    "params": [
+      {
+        "key": "t_min_ds",
+        "offset": 5,
+        "type": "range",
+        "label": "Thời gian T min (biến trở 20K mức nhỏ nhất)",
+        "min": 5,
+        "max": 150,
+        "step": 1,
+        "scale": 0.1,
+        "decimals": 1,
+        "unit": "s",
+        "default": 10
+      },
+      {
+        "key": "t_max_ds",
+        "offset": 6,
+        "type": "range",
+        "label": "Thời gian T max (biến trở 20K mức lớn nhất)",
+        "min": 10,
+        "max": 250,
+        "step": 5,
+        "scale": 0.1,
+        "decimals": 1,
+        "unit": "s",
+        "default": 50
+      },
+      {
+        "key": "mult",
+        "offset": 7,
+        "type": "range",
+        "label": "Hệ số xả lần 2 khi người rời đi",
+        "min": 1,
+        "max": 10,
+        "step": 1,
+        "scale": 1,
+        "decimals": 0,
+        "unit": "×T",
+        "default": 3
+      },
+      {
+        "key": "detect_ds",
+        "offset": 8,
+        "type": "range",
+        "label": "Lọc người đi ngang (phải đứng đủ)",
+        "min": 1,
+        "max": 50,
+        "step": 1,
+        "scale": 0.1,
+        "decimals": 1,
+        "unit": "s",
+        "default": 5
+      },
+      {
+        "key": "leave_ds",
+        "offset": 9,
+        "type": "range",
+        "label": "Lọc mất tín hiệu trước xả lần 2",
+        "min": 1,
+        "max": 50,
+        "step": 1,
+        "scale": 0.1,
+        "decimals": 1,
+        "unit": "s",
+        "default": 5
+      }
+    ]
+  },
+  "files": [
+    {
+      "filename": "01_BonTieuNam_ATtiny13.hex",
+      "label": "Bản chuẩn — Bồn Tiểu Nam (T = 1–5s, xả lần 2 = 3×T)",
+      "description": "Đứng vào xả tráng T (1–5s theo biến trở 20K), rời đi xả sạch 3×T (3–15s)."
+    }
+  ]
+}
