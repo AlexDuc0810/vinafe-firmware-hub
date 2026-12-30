@@ -5,14 +5,14 @@
     "01569",
     "BON-TIEU-NAM"
   ],
-  "name": "M-500-003 Mạch Xả Nước Tự Động Bồn Tiểu Nam",
+  "name": "M-500-003 Mạch Xả Nước Tự Động Bồn Tiểu Nam (Cách A Thông Dụng)",
   "category": "Thiết bị vệ sinh",
   "mcu": "ATtiny13A",
   "package": "SOIC-8",
   "clock": "1.2 MHz nội (9.6MHz / 8)",
   "programmer": "ProgISP (USB ISP V2.0) / USBasp",
   "version": "v2.1",
-  "updatedAt": "2026-12-29",
+  "updatedAt": "2026-12-30",
   "fuses": {
     "low": "0x6A",
     "high": "0xFF",
