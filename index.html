@@ -1052,9 +1052,12 @@ function formatVal(pr, raw) {
 
 function buildSummary(proj, st) {
   if (st.t_min_ds !== undefined && st.t_max_ds !== undefined && st.mult !== undefined) {
+    const a1 = (st.t_min_ds * 0.1).toFixed(1), a2 = (st.t_max_ds * 0.1).toFixed(1);
+    const b1 = (st.t_min_ds * st.mult * 0.1).toFixed(1), b2 = (st.t_max_ds * st.mult * 0.1).toFixed(1);
+    if (st.pause_sec !== undefined) {
+      return `Xả lần 1: ${a1}s – ${a2}s  →  Nghỉ: ${st.pause_sec}s  →  Xả lần 2 (×${st.mult}): ${b1}s – ${b2}s`;
+    }
     if (st.mode === undefined || Number(st.mode) === 0) {
-      const a1 = (st.t_min_ds * 0.1).toFixed(1), a2 = (st.t_max_ds * 0.1).toFixed(1);
-      const b1 = (st.t_min_ds * st.mult * 0.1).toFixed(1), b2 = (st.t_max_ds * st.mult * 0.1).toFixed(1);
       return `Xả tráng lần 1: ${a1}s – ${a2}s  →  Xả sạch lần 2 (×${st.mult}): ${b1}s – ${b2}s`;
     }
   }
@@ -1433,7 +1436,9 @@ async function downloadPatched() {
       ? new Blob([toHexLines(mem).join('\r\n') + '\r\n'], { type: 'text/plain' })
       : new Blob([mem], { type: 'application/octet-stream' });
     let tag = 'custom';
-    if (st.t_min_ds !== undefined && st.t_max_ds !== undefined && (st.mode === undefined || Number(st.mode) === 0)) {
+    if (st.t_min_ds !== undefined && st.t_max_ds !== undefined && st.pause_sec !== undefined) {
+      tag = `T${(st.t_min_ds*0.1).toFixed(1)}-${(st.t_max_ds*0.1).toFixed(1)}s_Nghi${st.pause_sec}s_x${st.mult}`;
+    } else if (st.t_min_ds !== undefined && st.t_max_ds !== undefined && (st.mode === undefined || Number(st.mode) === 0)) {
       tag = `T${(st.t_min_ds*0.1).toFixed(1)}-${(st.t_max_ds*0.1).toFixed(1)}s_x${st.mult}`;
     } else if (st.debounce_10ms !== undefined) {
       tag = `DB${st.debounce_10ms*10}ms${st.max_on_sec>0?'_Max'+st.max_on_sec+'s':''}`;
