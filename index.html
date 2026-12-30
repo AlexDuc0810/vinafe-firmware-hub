@@ -4,8 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>VINA FE — Kho Firmware &amp; Mã Hàng</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
+    --font-sans: 'Be Vietnam Pro', 'Segoe UI', Roboto, Arial, sans-serif;
+    --font-mono: 'JetBrains Mono', Consolas, monospace;
     --bg: #0f172a;
     --panel: #162033;
     --panel-hover: #1d2b44;
@@ -21,32 +26,42 @@
     --radius: 12px;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
   body {
-    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    font-family: var(--font-sans);
+    font-weight: 400;
     background: var(--bg);
     color: var(--text);
-    line-height: 1.5;
+    line-height: 1.55;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
   }
+  button, input, select, textarea {
+    font-family: var(--font-sans);
+  }
 
   /* ===== TOP BAR ===== */
   .topbar {
-    height: 62px;
+    min-height: 62px;
     background: var(--panel);
     border-bottom: 1px solid var(--border);
-    padding: 0 20px;
+    padding: 10px 20px;
     display: flex;
     align-items: center;
-    gap: 16px;
+    flex-wrap: wrap;
+    gap: 12px 16px;
     position: sticky;
     top: 0;
     z-index: 20;
   }
   .logo {
-    font-size: 1.1rem;
-    font-weight: 800;
+    font-size: 1.08rem;
+    font-weight: 700;
     color: #fff;
     white-space: nowrap;
     letter-spacing: -0.01em;
@@ -81,7 +96,7 @@
     border: 1px solid var(--border);
     padding: 1px 6px;
     border-radius: 4px;
-    font-family: Consolas, monospace;
+    font-family: var(--font-mono);
   }
   .top-actions { margin-left: auto; display: flex; gap: 8px; }
 
@@ -217,7 +232,7 @@
     border-color: rgba(56, 189, 248, 0.45);
   }
   .sku-item .code {
-    font-family: Consolas, monospace;
+    font-family: var(--font-mono);
     font-weight: 700;
     font-size: 0.92rem;
     color: var(--accent);
@@ -227,7 +242,7 @@
     gap: 6px;
   }
   .sku-item .mcu-tag {
-    font-family: 'Segoe UI', sans-serif;
+    font-family: var(--font-sans);
     font-size: 0.7rem;
     font-weight: 600;
     color: #cbd5e1;
@@ -263,7 +278,7 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    font-family: Consolas, monospace;
+    font-family: var(--font-mono);
     font-size: 0.9rem;
     font-weight: 700;
     color: var(--accent);
@@ -384,7 +399,7 @@
     border: 1px solid var(--border);
     border-radius: 6px;
     color: var(--accent);
-    font-family: Consolas, monospace;
+    font-family: var(--font-mono);
     font-weight: 700;
     font-size: 0.86rem;
     text-align: right;
@@ -392,7 +407,7 @@
   }
   .num-input:focus { border-color: var(--accent); background: #0f1a30; }
   .num-unit {
-    font-family: Consolas, monospace;
+    font-family: var(--font-mono);
     font-size: 0.8rem;
     color: var(--text-soft);
     min-width: 22px;
@@ -461,7 +476,7 @@
   }
   .status-line {
     margin-top: 12px;
-    font-family: Consolas, monospace;
+    font-family: var(--font-mono);
     font-size: 0.8rem;
     color: var(--text-soft);
     background: var(--input-bg);
@@ -514,7 +529,7 @@
     margin-top: 6px;
   }
   .pin-chip {
-    font-family: Consolas, monospace;
+    font-family: var(--font-mono);
     font-size: 0.82rem;
     background: var(--input-bg);
     border: 1px solid var(--border);
@@ -580,7 +595,7 @@
     border: 1px solid var(--border);
     border-radius: 8px;
     padding: 10px;
-    font-family: Consolas, monospace;
+    font-family: var(--font-mono);
     font-size: 0.78rem;
     color: #86efac;
     max-height: 170px;
