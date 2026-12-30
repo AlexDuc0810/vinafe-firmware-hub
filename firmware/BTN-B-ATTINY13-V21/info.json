@@ -1,7 +1,11 @@
 {
   "code": "BTN-B-ATTINY13-V21",
-  "aliases": ["BON-TIEU-NAM-CACH-B", "CACH-B", "01569-B"],
-  "name": "Mạch Xả 2 Nhịp Tự Động — Cách B (GBF ver 2_1)",
+  "aliases": [
+    "BON-TIEU-NAM-CACH-B",
+    "CACH-B",
+    "01569-B"
+  ],
+  "name": "M-500-003 Mạch Xả Nước Bồn Tiểu Nam (Cách B)",
   "category": "Thiết bị vệ sinh",
   "mcu": "ATtiny13A",
   "package": "SOIC-8",
@@ -23,7 +27,14 @@
     "Rút jumper PB2 khi nạp ISP và để trống PB2 khi chạy bình thường (code tự điều khiển trở R5 = 10K).",
     "Jumper NPN (trái): kích mức thấp 0V. Jumper PNP (phải): kích mức cao +5V/+12V."
   ],
-  "tags": ["ATtiny13A", "Bồn tiểu nam", "Cách B", "Xả 2 nhịp", "Relay 5V", "VINA FE"],
+  "tags": [
+    "ATtiny13A",
+    "Bồn tiểu nam",
+    "Cách B",
+    "Xả 2 nhịp",
+    "Relay 5V",
+    "VINA FE"
+  ],
   "toolUrl": "",
   "toolLabel": "",
   "patchConfig": {
@@ -108,8 +119,14 @@
         "label": "Sau khi hết chu trình (nếu tín hiệu IN vẫn giữ)",
         "default": 1,
         "options": [
-          { "value": 1, "label": "1 — Chờ nhả tín hiệu IN rồi mới kích lại (Chống tràn — khuyên dùng)" },
-          { "value": 0, "label": "0 — Tự động lặp lại chu trình ngay nếu vẫn còn tín hiệu IN" }
+          {
+            "value": 1,
+            "label": "1 — Chờ nhả tín hiệu IN rồi mới kích lại (Chống tràn — khuyên dùng)"
+          },
+          {
+            "value": 0,
+            "label": "0 — Tự động lặp lại chu trình ngay nếu vẫn còn tín hiệu IN"
+          }
         ]
       }
     ]
