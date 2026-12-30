@@ -589,6 +589,7 @@
     font-family: inherit;
     outline: none;
   }
+  .token-mask { -webkit-text-security: disc; }
   .fgroup textarea { min-height: 64px; resize: vertical; }
   .code-preview {
     background: #020617;
@@ -635,7 +636,9 @@
 <header class="topbar">
   <div class="logo">VINA FE <span>Firmware</span></div>
   <div class="top-search">
-    <input id="search-input" type="text" placeholder="Tìm theo Mã hàng, tên mạch, MCU..." oninput="renderSidebar()">
+    <input id="search-input" name="sku_filter_q" type="search" autocomplete="off" autocorrect="off" spellcheck="false" readonly
+           onfocus="this.removeAttribute('readonly')"
+           placeholder="Tìm theo Mã hàng, tên mạch, MCU..." oninput="userTypedSearch=true;renderSidebar()">
     <span class="kbd">/</span>
   </div>
   <div class="top-actions">
@@ -801,7 +804,7 @@
     </div>
     <div class="fgroup">
       <label>GitHub Token (Fine-grained token có quyền <code>Contents: Read and write</code>)</label>
-      <input id="gh-token" type="password" placeholder="github_pat_... hoặc ghp_...">
+      <input id="gh-token" type="text" class="token-mask" autocomplete="off" spellcheck="false" placeholder="github_pat_... hoặc ghp_...">
     </div>
     <div style="font-size:0.8rem;color:var(--text-soft);margin-bottom:14px;">
       Tạo token nhanh (30 giây): vào <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" style="color:var(--accent);">GitHub → Fine-grained tokens</a> → chọn <b>Only select repositories</b> (`vinafe-firmware-hub`) → mục <b>Repository permissions → Contents → Read and write</b> → <b>Generate token</b> → copy dán vào ô trên.
@@ -866,6 +869,7 @@ let selectMode = false;
 const selectedFolders = new Set();
 let pendingDeleteFolders = [];
 let editingBehavior = false;
+let userTypedSearch = false;
 const customState = {};
 const baseCache = {};
 
@@ -933,6 +937,8 @@ function matchesMcu(proj, famId) {
 }
 
 async function init() {
+  const sEl = document.getElementById('search-input');
+  if (sEl && !userTypedSearch) sEl.value = '';
   try {
     const res = await fetch('catalog.json?v=' + Date.now());
     if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -1645,6 +1651,10 @@ function resetEditLocal() {
   localStorage.setItem(LOCAL_OVERRIDES_KEY, JSON.stringify(ov));
   closeModal('modal-edit');
   init();
+setTimeout(() => {
+  const s = document.getElementById('search-input');
+  if (s && !userTypedSearch && s.value) { s.value = ''; renderSidebar(); }
+}, 250);
   showToast('Đã khôi phục theo GitHub');
 }
 
@@ -1936,12 +1946,19 @@ async function pushNewProjectToGitHub() {
 
 document.addEventListener('keydown', e => {
   if (e.key === '/' && !['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)) {
-    e.preventDefault(); document.getElementById('search-input').focus();
+    e.preventDefault();
+    const s = document.getElementById('search-input');
+    s.removeAttribute('readonly');
+    s.focus();
   }
   if (e.key === 'Escape') { closeModal('modal-new'); closeModal('modal-help'); closeModal('modal-edit'); closeModal('modal-del'); closeModal('modal-gh'); }
 });
 
 init();
+setTimeout(() => {
+  const s = document.getElementById('search-input');
+  if (s && !userTypedSearch && s.value) { s.value = ''; renderSidebar(); }
+}, 250);
 </script>
 </body>
 </html>
